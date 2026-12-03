@@ -1055,7 +1055,8 @@
       <button class="btn btn-primary" style="background:linear-gradient(135deg,var(--gold) 0%,var(--gold-light) 100%);color:#0d1117;font-weight:700;padding:12px 28px;" onclick="exportShareTransparencyPDF()">📄 EXPORT TRANSPARENCY REPORT (PDF) — SHOW TO CREW</button>
       <button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.45);padding:12px 18px;margin-left:8px;" onclick="cmpOpenFromShareCalc()">📈 COMPARE WITH PREVIOUS PERIOD</button>
       <button class="btn btn-sm" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);padding:12px 18px;margin-left:8px;" onclick="lockOpenFromShareCalc()">🔒 LOCK THIS PERIOD (after paying)</button>
-      <div style="margin-top:12px;"><button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);padding:12px 18px;" onclick="exportShareTXT()">📝 EXPORT TXT (for ledger)</button><button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.45);padding:12px 18px;margin-left:8px;" onclick="copyShareText()">📋 COPY AS TEXT</button></div><div style="font-size:11px;color:var(--muted);margin-top:8px;">Full day-wise breakdown + category expenses, explained plainly — so every rupee is accounted for.</div>
+      <div style="margin-top:12px;"><button class="btn btn-primary btn-sm" style="padding:12px 18px;margin-bottom:6px;" onclick="exportAllSharePDF()">📑 EXPORT ALL SHAREHOLDERS (PDF)</button>
+  <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);padding:12px 18px;margin-left:8px;margin-bottom:6px;" onclick="exportShareTXT()">📝 EXPORT TXT (for ledger)</button><button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.45);padding:12px 18px;margin-left:8px;" onclick="copyShareText()">📋 COPY AS TEXT</button></div><div style="font-size:11px;color:var(--muted);margin-top:8px;">Full day-wise breakdown + category expenses, explained plainly — so every rupee is accounted for.</div>
     </div>
 
     <div class="card">
@@ -1301,6 +1302,7 @@
       </div>
       <div class="form-group" style="justify-content:flex-end;">
         <button class="btn btn-primary" onclick="generateAdvStmt()">🔍 GENERATE STATEMENT</button>
+        <button class="btn btn-sm" style="background:rgba(255,159,67,0.18);color:var(--gold-light);border:1px solid rgba(255,159,67,0.45);padding:12px 16px;" onclick="exportAllAdvStmtPDF()" title="One PDF, one page per shareholder, for the From/To dates above">📑 ALL SHAREHOLDERS (PDF)</button>
       </div>
     </div>
 
@@ -4626,8 +4628,8 @@ function closeIndividual() {
   document.getElementById('p3-individual-panel').style.display = 'none';
 }
 
-function exportToPDF() {
-  const d = window._indData;
+function exportToPDF(dOverride, returnHtml) {
+  const d = dOverride || window._indData;
   if (!d) { alert('Please open a shareholder detail first.'); return; }
 
   function fmtN(n) { return Number(n||0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
@@ -4689,6 +4691,7 @@ function exportToPDF() {
     '<script>window.onload=function(){window.print();}<\/script>' +
     '</body></html>';
 
+  if (returnHtml) return html;
   var win = window.open('', '_blank');
   if (!win) { alert('Please allow popups to export PDF.'); return; }
   win.document.write(html);
@@ -4753,6 +4756,75 @@ function exportToCSV() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+// ===== BULK PDF: every shareholder in ONE document, one shareholder per page =====
+// Joins several full single-shareholder PDFs (built by exportToPDF / exportAdvStmtPDF) into one print window.
+function bulkPdfOpen(title, htmls) {
+  if (!htmls.length) return false;
+  const styles = htmls[0].match(/<style>[\s\S]*?<\/style>/);
+  const pages = htmls.map(function(h) {
+    const m = h.match(/<body>([\s\S]*?)<script>window\.onload/);
+    return '<div class="bulk-page">' + (m ? m[1] : '') + '</div>';
+  }).join('');
+  const doc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + title + '</title>' + (styles ? styles[0] : '') +
+    '<style>.bulk-page{page-break-after:always;break-after:page;}.bulk-page:last-child{page-break-after:auto;break-after:auto;}</style>' +
+    '</head><body>' + pages + '<script>window.onload=function(){window.print();}<\/script></body></html>';
+  const win = window.open('', '_blank');
+  if (!win) { alert('Please allow popups to export PDF.'); return false; }
+  win.document.write(doc);
+  win.document.close();
+  return true;
+}
+
+// Same numbers as showIndividual(), without touching the screen.
+function computeIndividual(name) {
+  let totalShareEarned = 0, daysPresent = 0;
+  const dailyRows = [];
+  _p3DailyBreakdown.forEach(d => {
+    const paagiEntry = (d.paagi || []).find(p => p.name === name);
+    const paagiBonusAll = (d.paagi || []).filter(p => p.name === name).reduce((t, p) => t + p.bonus, 0);
+    const wasPresent = d.present.includes(name);
+    if (!wasPresent && !paagiEntry) return;
+    daysPresent++;
+    const wt = wasPresent ? ((d.weights && d.weights[name]) || 1) : 1;
+    const baseShare = wasPresent ? d.sharePerPerson * wt : 0;
+    const paagiBonus = paagiEntry ? paagiBonusAll : 0;
+    const dayTotal = baseShare + paagiBonus;
+    totalShareEarned += dayTotal;
+    dailyRows.push({ date: d.date, earned: dayTotal, weight: wt, baseShare: baseShare, paagiBonus: paagiBonus, paagiPercent: paagiEntry ? paagiEntry.percent : 0, fishingType: d.fishingType || '', trip: d.trip || '' });
+  });
+  return { name: name, startDate: _p3StartDate, endDate: _p3EndDate, settleDate: _p3SettleDate || _p3EndDate, daysPresent: daysPresent, totalShareEarned: totalShareEarned, dailyRows: dailyRows };
+}
+
+function exportAllSharePDF() {
+  if (!_p3StartDate || !_p3EndDate || !_p3DailyBreakdown.length || !_p3ShareMap) { alert('Please calculate shares for a period first.'); return; }
+  const names = SHAREHOLDERS.filter(sh => _p3ShareMap[sh] && _p3ShareMap[sh].days > 0);
+  if (!names.length) { alert('No shareholders found for this period.'); return; }
+  const htmls = names.map(sh => exportToPDF(computeIndividual(sh), true));
+  if (bulkPdfOpen('Share Statements - ' + txtD(_p3StartDate) + ' to ' + txtD(_p3EndDate), htmls)) {
+    showToast('✓ ' + names.length + ' shareholder statements ready — choose "Save as PDF"');
+  }
+}
+
+function exportAllAdvStmtPDF() {
+  const fromDate = document.getElementById('adv-stmt-from').value;
+  const toDate = document.getElementById('adv-stmt-to').value;
+  if (!fromDate || !toDate) { alert('Please select both From and To dates.'); return; }
+  if (fromDate > toDate) { alert('From date must be before To date.'); return; }
+  const inRange = paymentRecords.filter(p => p.date >= fromDate && p.date <= toDate);
+  const members = SHAREHOLDERS.filter(sh => inRange.some(p => p.member === sh));
+  inRange.forEach(p => { if (members.indexOf(p.member) === -1) members.push(p.member); });   // people no longer in the list
+  if (!members.length) { alert('No transactions found for the selected period.'); return; }
+  const htmls = members.map(function(m) {
+    const filtered = inRange.filter(p => p.member === m).sort((a, b) => a.date.localeCompare(b.date));
+    const sum = t => filtered.filter(p => p.type === t).reduce((x, p) => x + p.amount, 0);
+    return exportAdvStmtPDF({ member: m, fromDate: fromDate, toDate: toDate, filtered: filtered,
+      totalAdv: sum('advance'), totalSal: sum('salary'), totalOth: sum('other'), totalAll: filtered.reduce((x, p) => x + p.amount, 0) }, true);
+  });
+  if (bulkPdfOpen('Advance Statements - ' + txtD(fromDate) + ' to ' + txtD(toDate), htmls)) {
+    showToast('✓ ' + members.length + ' advance statements ready — choose "Save as PDF"');
+  }
 }
 
 // ===== TEXT EXPORTS (plain .txt / copy) — compact, fixed layout, made for building ledgers =====
@@ -9613,8 +9685,8 @@ function generateAdvStmt() {
   document.getElementById('adv-stmt-results').style.display = 'block';
 }
 
-function exportAdvStmtPDF() {
-  const d = _advStmtData;
+function exportAdvStmtPDF(dOverride, returnHtml) {
+  const d = dOverride || _advStmtData;
   if (!d) return;
 
   function fmtN(n) {
@@ -9712,6 +9784,7 @@ function exportAdvStmtPDF() {
     '<script>window.onload=function(){window.print();}<\/script>' +
     '</body></html>';
 
+  if (returnHtml) return html;
   var win = window.open('', '_blank');
   if (!win) { alert('Please allow popups to export PDF.'); return; }
   win.document.write(html);
