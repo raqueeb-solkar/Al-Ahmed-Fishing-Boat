@@ -726,6 +726,11 @@
       border:none;border-radius:8px;color:#0d1117;font-family:'Space Grotesk',sans-serif;
       font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;
     ">UNLOCK →</button>
+    <div id="face-panel" style="display:none;margin-top:18px;border-top:1px solid rgba(255,159,67,0.2);padding-top:16px;">
+      <video id="face-video" playsinline muted style="display:none;width:150px;height:150px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:2px solid #ff9f43;margin:0 auto 10px;"></video>
+      <div id="face-status" style="font-size:12px;color:rgba(255,255,255,0.65);min-height:18px;margin-bottom:10px;"></div>
+      <button id="face-retry" onclick="faceUnlockStart()" style="width:100%;padding:12px;background:rgba(255,159,67,0.12);border:1px solid rgba(255,159,67,0.45);border-radius:8px;color:#ff9f43;font-size:12px;font-weight:700;letter-spacing:1.5px;cursor:pointer;">🙂 UNLOCK WITH FACE</button>
+    </div>
   </div>
 
   <div style="margin-top:24px;font-size:11px;color:rgba(255,255,255,0.2);letter-spacing:1px;">
@@ -784,6 +789,7 @@
     <button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.4);" onclick="showPage(11)" title="Compare two periods and explain why a share was higher or lower">📈 COMPARE</button>
     <button id="health-btn" class="btn btn-sm" style="background:rgba(74,222,128,0.15);color:#4ade80;border:1px solid rgba(74,222,128,0.4);" onclick="showPage(10)" title="Check your records for mistakes before paying shares">🩺 CHECK<span id="health-badge"></span></button>
     <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="showPage(9)" title="Add or edit crew, suppliers, fish names, categories">⚙ MANAGE</button>
+    <button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="faceDialogOpen()" title="Unlock the app with your face">🙂 FACE</button>
     <button class="btn btn-sm" style="background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);" onclick="logout()">🔒 LOGOUT</button>
   </div>
 </div>
@@ -7833,15 +7839,21 @@ function logout() {
     setTimeout(function() {
       document.getElementById('lock-input').focus();
     }, 100);
+    faceShowPanel(true);
   }
+}
+
+function unlockApp() {
+  sessionStorage.setItem(_LOCK_KEY, '1');
+  document.getElementById('lock-screen').style.display = 'none';
+  document.getElementById('lock-input').value = '';
 }
 
 function checkPassword() {
   const val = document.getElementById('lock-input').value;
   if (val === _LOCK_PASS) {
-    sessionStorage.setItem(_LOCK_KEY, '1');
-    document.getElementById('lock-screen').style.display = 'none';
-    document.getElementById('lock-input').value = '';
+    faceStopCam();
+    unlockApp();
   } else {
     document.getElementById('lock-error').textContent = 'Incorrect password. Try again.';
     document.getElementById('lock-input').value = '';
@@ -7860,6 +7872,164 @@ if (sessionStorage.getItem(_LOCK_KEY) === '1') {
     var inp = document.getElementById('lock-input');
     if (inp) inp.focus();
   }, 200);
+  setTimeout(function() { faceShowPanel(true); }, 300);
+}
+
+// ===== FACE UNLOCK =====
+// Camera-based convenience unlock. The face template (128 numbers, no photo) stays on THIS device only.
+// The password above always keeps working. Models + library are loaded only when needed (from /face/).
+const FACE_KEY = 'aafb_face';
+const FACE_MATCH = 0.5;        // lower = stricter (0.6 is the library default)
+const FACE_NEED_HITS = 3;      // consecutive matching frames required
+let _faceStream = null, _faceReady = null, _faceRun = 0, _faceTimer = null;
+
+function faceTemplate() {
+  try { const t = JSON.parse(localStorage.getItem(FACE_KEY) || 'null'); return (t && t.descs && t.descs.length) ? t : null; } catch (e) { return null; }
+}
+function faceSay(msg, color) {
+  ['face-status', 'face-dlg-status'].forEach(function(id) {
+    const el = document.getElementById(id); if (el) { el.textContent = msg; el.style.color = color || ''; }
+  });
+}
+function faceLoadLib() {
+  if (_faceReady) return _faceReady;
+  _faceReady = new Promise(function(resolve, reject) {
+    function loadModels() {
+      Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri('face'),
+        faceapi.nets.faceLandmark68Net.loadFromUri('face'),
+        faceapi.nets.faceRecognitionNet.loadFromUri('face')
+      ]).then(resolve, reject);
+    }
+    if (window.faceapi) return loadModels();
+    const sc = document.createElement('script');
+    sc.src = 'face/face-api.js';
+    sc.onload = loadModels;
+    sc.onerror = function() { reject(new Error('Face files could not be loaded (check internet once).')); };
+    document.head.appendChild(sc);
+  });
+  _faceReady.catch(function() { _faceReady = null; });
+  return _faceReady;
+}
+function faceStartCam(video) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('Camera is not available in this browser.'));
+  return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 } }, audio: false }).then(function(st) {
+    _faceStream = st; video.srcObject = st; video.style.display = 'block';
+    return video.play().catch(function() {});
+  });
+}
+function faceStopCam() {
+  _faceRun++;                                   // cancels any running loop
+  if (_faceTimer) { clearTimeout(_faceTimer); _faceTimer = null; }
+  if (_faceStream) { _faceStream.getTracks().forEach(function(t) { t.stop(); }); _faceStream = null; }
+  ['face-video', 'face-dlg-video'].forEach(function(id) { const v = document.getElementById(id); if (v) { v.srcObject = null; v.style.display = 'none'; } });
+}
+function faceShowPanel(autoStart) {
+  const panel = document.getElementById('face-panel'); if (!panel) return;
+  if (!faceTemplate()) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  if (autoStart) faceUnlockStart();
+}
+function faceDetectOnce(video) {
+  return faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptor();
+}
+function faceEAR(pts) {                         // eye aspect ratio from 6 landmark points
+  const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  return (d(pts[1], pts[5]) + d(pts[2], pts[4])) / (2 * d(pts[0], pts[3]));
+}
+function faceDistance(a, b) { let t = 0; for (let i = 0; i < a.length; i++) { const x = a[i] - b[i]; t += x * x; } return Math.sqrt(t); }
+function faceBestDistance(desc, tpl) { return Math.min.apply(null, tpl.descs.map(function(d) { return faceDistance(desc, d); })); }
+
+// ---- unlock at app start ----
+function faceUnlockStart() {
+  const tpl = faceTemplate(); if (!tpl) return;
+  faceStopCam();
+  const run = ++_faceRun;
+  const video = document.getElementById('face-video');
+  const btn = document.getElementById('face-retry');
+  btn.style.display = 'none';
+  faceSay('Starting camera…');
+  let hits = 0, blinked = false, openFrames = 0, baseEAR = 0, wasClosed = false;
+  const deadline = Date.now() + 25000;
+  function fail(msg) { if (run !== _faceRun) return; faceStopCam(); faceSay(msg, '#e74c3c'); btn.style.display = 'block'; }
+  faceLoadLib().then(function() { return faceStartCam(video); }).then(function() {
+    if (run !== _faceRun) return;
+    faceSay('Look at the camera and blink once');
+    (function loop() {
+      if (run !== _faceRun) return;
+      if (Date.now() > deadline) return fail('Face not recognised. Try again or use the password.');
+      faceDetectOnce(video).then(function(r) {
+        if (run !== _faceRun) return;
+        if (r) {
+          const pts = r.landmarks.positions;
+          const ear = (faceEAR(pts.slice(36, 42)) + faceEAR(pts.slice(42, 48))) / 2;
+          if (ear > baseEAR * 0.9) baseEAR = Math.max(baseEAR * 0.95, ear);
+          if (ear >= baseEAR * 0.8) { openFrames++; if (wasClosed && openFrames >= 1) blinked = true; wasClosed = false; }
+          else if (openFrames >= 2) { wasClosed = true; }
+          if (faceBestDistance(r.descriptor, tpl) < FACE_MATCH) hits++; else hits = 0;
+          if (hits >= FACE_NEED_HITS && blinked) { faceStopCam(); faceSay('✓ Face recognised', '#4ade80'); return setTimeout(unlockApp, 250); }
+          if (hits >= FACE_NEED_HITS && !blinked) faceSay('Face matched — blink once');
+          else if (!hits) faceSay('Look straight at the camera');
+        } else { hits = 0; faceSay('No face found — move closer, add light'); }
+        _faceTimer = setTimeout(loop, 120);
+      }).catch(function() { _faceTimer = setTimeout(loop, 300); });
+    })();
+  }).catch(function(e) {
+    fail(e && e.name === 'NotAllowedError' ? 'Camera permission is blocked. Allow it, or use the password.' : (e && e.message) || 'Face unlock could not start. Use the password.');
+  });
+}
+
+// ---- set up / remove (after login) ----
+function faceDialogOpen() {
+  document.getElementById('face-dialog').style.display = 'flex';
+  faceDialogRefresh();
+}
+function faceDialogClose() { faceStopCam(); document.getElementById('face-dialog').style.display = 'none'; }
+function faceDialogRefresh() {
+  const on = !!faceTemplate();
+  document.getElementById('face-dlg-state').textContent = on ? '✓ Face unlock is ON for this device' : 'Face unlock is OFF';
+  document.getElementById('face-dlg-state').style.color = on ? '#4ade80' : '#aaa';
+  document.getElementById('face-dlg-setup').textContent = on ? '🔄 RE-REGISTER MY FACE' : '🙂 REGISTER MY FACE';
+  document.getElementById('face-dlg-remove').style.display = on ? 'block' : 'none';
+  faceSay('');
+}
+function faceRemove() {
+  if (!confirm('Turn off face unlock on this device? The password will still work.')) return;
+  localStorage.removeItem(FACE_KEY); faceStopCam(); faceDialogRefresh(); faceSay('Face unlock removed.');
+}
+function faceEnroll() {
+  faceStopCam();
+  const run = ++_faceRun;
+  const video = document.getElementById('face-dlg-video');
+  const setupBtn = document.getElementById('face-dlg-setup');
+  setupBtn.style.display = 'none';
+  faceSay('Starting camera…');
+  const descs = [], NEED = 6, deadline = Date.now() + 60000;
+  let lastTake = 0;
+  const prompts = ['Look straight at the camera', 'Turn slightly left', 'Turn slightly right', 'Look straight, smile a little', 'Tilt head slightly up', 'Look straight again'];
+  function done(msg, color) { faceStopCam(); setupBtn.style.display = 'block'; faceDialogRefresh(); faceSay(msg, color); }
+  faceLoadLib().then(function() { return faceStartCam(video); }).then(function() {
+    if (run !== _faceRun) return;
+    (function loop() {
+      if (run !== _faceRun) return;
+      if (Date.now() > deadline) return done('Could not capture your face. Try again in better light.', '#e74c3c');
+      faceDetectOnce(video).then(function(r) {
+        if (run !== _faceRun) return;
+        faceSay((descs.length ? '(' + descs.length + '/' + NEED + ') ' : '') + (r ? prompts[Math.min(descs.length, NEED - 1)] : 'No face found — move closer, add light'));
+        if (r && Date.now() - lastTake > 900) {
+          if (descs.length && faceBestDistance(r.descriptor, { descs: descs }) > 0.6) { faceSay('Only ONE face please, keep it in the frame', '#e74c3c'); }
+          else { descs.push(Array.from(r.descriptor)); lastTake = Date.now(); }
+        }
+        if (descs.length >= NEED) {
+          localStorage.setItem(FACE_KEY, JSON.stringify({ v: 1, saved: Date.now(), descs: descs }));
+          return done('✓ Face registered. It will be used next time the app starts.', '#4ade80');
+        }
+        _faceTimer = setTimeout(loop, 150);
+      }).catch(function() { _faceTimer = setTimeout(loop, 300); });
+    })();
+  }).catch(function(e) {
+    done(e && e.name === 'NotAllowedError' ? 'Camera permission is blocked. Allow camera for this app and retry.' : (e && e.message) || 'Could not start face set-up.', '#e74c3c');
+  });
 }
 
 // ===== FINAL PAYMENT =====
@@ -10074,11 +10244,24 @@ function closeMoreSheet() {
       </label>
       <button id="undo-restore-btn-m" class="btn btn-sm" style="display:none;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);" onclick="closeMoreSheet();undoLastRestore();">&#8617; UNDO RESTORE</button>
     </div>
+    <button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);width:100%;margin-top:8px;" onclick="closeMoreSheet();faceDialogOpen();">&#128578; FACE UNLOCK</button>
     <button class="btn btn-sm" style="background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);width:100%;margin-top:8px;" onclick="closeMoreSheet();logout();">&#128274; LOGOUT</button>
     <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="closeMoreSheet()">CLOSE</button>
   </div>
 </div>
 
+<div id="face-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99998;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#0d1b2a;border:1px solid rgba(255,159,67,0.4);border-radius:14px;padding:22px;width:100%;max-width:340px;text-align:center;">
+    <div style="font-size:14px;font-weight:700;color:#ff9f43;letter-spacing:1.5px;margin-bottom:6px;">🙂 FACE UNLOCK</div>
+    <div id="face-dlg-state" style="font-size:12px;margin-bottom:12px;"></div>
+    <video id="face-dlg-video" playsinline muted style="display:none;width:170px;height:170px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:2px solid #ff9f43;margin:0 auto 10px;"></video>
+    <div id="face-dlg-status" style="font-size:12px;color:#ddd;min-height:18px;margin-bottom:12px;"></div>
+    <button id="face-dlg-setup" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="faceEnroll()">🙂 REGISTER MY FACE</button>
+    <button id="face-dlg-remove" class="btn btn-sm" style="display:none;width:100%;margin-bottom:8px;background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);" onclick="faceRemove()">TURN OFF FACE UNLOCK</button>
+    <button class="btn btn-secondary" style="width:100%;" onclick="faceDialogClose()">CLOSE</button>
+    <div style="font-size:10.5px;color:rgba(255,255,255,0.4);margin-top:10px;line-height:1.5;">Your face data stays on this phone only (no photo is saved). Password always works as backup. Register on each device you use.</div>
+  </div>
+</div>
 <button id="top-btn" type="button" aria-label="Scroll to top" onclick="scrollToTop()"><span class="top-arrow">▲</span>TOP</button>
 <script>
 function scrollToTop() {
