@@ -7827,7 +7827,6 @@ setTimeout(function() { checkBackupReminder(); updateUndoButton(); }, 800);
 
 
 // ===== PASSWORD LOCK =====
-const _LOCK_PASS = '25261022';
 const _LOCK_KEY  = 'aafb_unlocked';
 
 function logout() {
@@ -7843,30 +7842,112 @@ function logout() {
   }
 }
 
+// ---- password: stored on THIS device only as a salted PBKDF2 hash (no readable password in the code) ----
+const PW_KEY = 'aafb_pw', PW_FAIL_KEY = 'aafb_pwfail', PW_ITER = 200000;
+const _LEGACY_HASH = '0QfineYN+IZw2ekTLPZL/pR9pUsJYD9ADzIsxYkiyjI=';     // hash of the OLD password, only used once to switch over
+const _LEGACY_SALT = 'aafb-legacy-v1';
+function pwB64(buf) { let s = ''; new Uint8Array(buf).forEach(function(b) { s += String.fromCharCode(b); }); return btoa(s); }
+function pwUnB64(str) { return Uint8Array.from(atob(str), function(c) { return c.charCodeAt(0); }); }
+function pwDerive(pw, salt, iter) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits'])
+    .then(function(k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, k, 256); })
+    .then(pwB64);
+}
+function pwSame(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+function pwStored() { try { const t = JSON.parse(localStorage.getItem(PW_KEY) || 'null'); return (t && t.hash && t.salt) ? t : null; } catch (e) { return null; } }
+function pwVerify(pw) {          // resolves true/false; uses the device password, or the legacy one until a new one is set
+  const t = pwStored();
+  if (t) return pwDerive(pw, pwUnB64(t.salt), t.iter).then(function(h) { return pwSame(h, t.hash); });
+  return pwDerive(pw, new TextEncoder().encode(_LEGACY_SALT), 200000).then(function(h) { return pwSame(h, _LEGACY_HASH); });
+}
+function pwSave(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return pwDerive(pw, salt, PW_ITER).then(function(h) { localStorage.setItem(PW_KEY, JSON.stringify({ v: 1, salt: pwB64(salt), iter: PW_ITER, hash: h })); });
+}
+function pwFailState() { try { return JSON.parse(localStorage.getItem(PW_FAIL_KEY) || '{"n":0,"until":0}'); } catch (e) { return { n: 0, until: 0 }; } }
+function pwWaitLeft() { return Math.max(0, Math.ceil((pwFailState().until - Date.now()) / 1000)); }
+function pwNoteFail() {
+  const f = pwFailState(); f.n = (f.n || 0) + 1;
+  if (f.n >= 5) f.until = Date.now() + Math.min(900, 30 * Math.pow(2, f.n - 5)) * 1000;     // 30s, 60s, 2m ... up to 15 min
+  localStorage.setItem(PW_FAIL_KEY, JSON.stringify(f));
+}
+
 function unlockApp() {
   sessionStorage.setItem(_LOCK_KEY, '1');
   document.getElementById('lock-screen').style.display = 'none';
   document.getElementById('lock-input').value = '';
+  pwEnsureSet();                 // first time after the update: ask for a new password
 }
 
+let _pwBusy = false;
 function checkPassword() {
-  const val = document.getElementById('lock-input').value;
-  if (val === _LOCK_PASS) {
-    faceStopCam();
-    unlockApp();
-  } else {
-    document.getElementById('lock-error').textContent = 'Incorrect password. Try again.';
-    document.getElementById('lock-input').value = '';
-    document.getElementById('lock-input').focus();
-    setTimeout(function() {
-      document.getElementById('lock-error').textContent = '';
-    }, 3000);
+  if (_pwBusy) return;
+  const inp = document.getElementById('lock-input'), err = document.getElementById('lock-error');
+  const left = pwWaitLeft();
+  if (left > 0) { err.textContent = 'Too many wrong tries. Wait ' + left + ' seconds.'; clearTimeout(window._pwErrT); inp.value = ''; return; }
+  const val = inp.value; if (!val) return;
+  _pwBusy = true;
+  pwVerify(val).then(function(ok) {
+    _pwBusy = false;
+    if (ok) {
+      localStorage.removeItem(PW_FAIL_KEY);
+      faceStopCam();
+      unlockApp();
+    } else {
+      pwNoteFail();
+      const w = pwWaitLeft();
+      err.textContent = w > 0 ? 'Too many wrong tries. Wait ' + w + ' seconds.' : 'Incorrect password. Try again.';
+      inp.value = ''; inp.focus();
+      clearTimeout(window._pwErrT); window._pwErrT = setTimeout(function() { err.textContent = ''; }, 3000);
+    }
+  }).catch(function() { _pwBusy = false; err.textContent = 'Password check is not available in this browser.'; });
+}
+
+// ---- set / change password dialog ----
+let _pwMode = 'set';            // 'set' = first time (cannot be skipped), 'change' = needs current password
+function pwEnsureSet() { if (!pwStored()) setTimeout(function() { pwDialogOpen('set'); }, 300); }
+function pwDialogOpen(mode) {
+  _pwMode = mode;
+  document.getElementById('pw-dlg-title').textContent = mode === 'set' ? '🔑 SET YOUR NEW PASSWORD' : '🔑 CHANGE PASSWORD';
+  document.getElementById('pw-dlg-note').textContent = mode === 'set'
+    ? 'For safety, choose a new password for this phone. It is saved only as a scrambled code. Do not forget it.'
+    : 'Enter your current password, then the new one.';
+  document.getElementById('pw-dlg-old').style.display = mode === 'change' ? 'block' : 'none';
+  document.getElementById('pw-dlg-cancel').style.display = mode === 'change' ? 'block' : 'none';
+  ['pw-dlg-old', 'pw-dlg-new', 'pw-dlg-new2'].forEach(function(id) { document.getElementById(id).value = ''; });
+  document.getElementById('pw-dlg-err').textContent = '';
+  document.getElementById('pw-dialog').style.display = 'flex';
+}
+function pwDialogClose() { document.getElementById('pw-dialog').style.display = 'none'; }
+function pwDialogSave() {
+  const e = document.getElementById('pw-dlg-err'), o = document.getElementById('pw-dlg-old').value,
+        n1 = document.getElementById('pw-dlg-new').value, n2 = document.getElementById('pw-dlg-new2').value;
+  e.style.color = '#e74c3c';
+  if (n1.length < 6) { e.textContent = 'New password must be at least 6 characters.'; return; }
+  if (n1 !== n2) { e.textContent = 'The two new passwords do not match.'; return; }
+  function store() {
+    pwSave(n1).then(function() {
+      localStorage.removeItem(PW_FAIL_KEY);
+      pwDialogClose(); if (typeof showToast === 'function') showToast('✓ New password saved on this phone');
+    });
+  }
+  function checkNotOld() {
+    return pwDerive(n1, new TextEncoder().encode(_LEGACY_SALT), 200000).then(function(h) {
+      if (pwSame(h, _LEGACY_HASH)) { e.textContent = 'Choose a different password from the old one.'; return false; }
+      return true;
+    });
+  }
+  checkNotOld().then(function(fine) { if (fine) go(); });
+  function go() {
+  if (_pwMode === 'change') pwVerify(o).then(function(ok) { if (ok) store(); else e.textContent = 'Current password is wrong.'; });
+  else store();
   }
 }
 
 // On load — check session
 if (sessionStorage.getItem(_LOCK_KEY) === '1') {
   document.getElementById('lock-screen').style.display = 'none';
+  pwEnsureSet();
 } else {
   setTimeout(function() {
     var inp = document.getElementById('lock-input');
@@ -10250,14 +10331,27 @@ function closeMoreSheet() {
   </div>
 </div>
 
+<div id="pw-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:100000;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#0d1b2a;border:1px solid rgba(255,159,67,0.4);border-radius:14px;padding:22px;width:100%;max-width:340px;text-align:center;">
+    <div id="pw-dlg-title" style="font-size:14px;font-weight:700;color:#ff9f43;letter-spacing:1.5px;margin-bottom:8px;"></div>
+    <div id="pw-dlg-note" style="font-size:12px;color:rgba(255,255,255,0.65);margin-bottom:12px;line-height:1.5;"></div>
+    <input id="pw-dlg-old" type="password" placeholder="Current password" autocomplete="current-password" style="display:none;width:100%;padding:12px;margin-bottom:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,159,67,0.3);border-radius:8px;color:#fff;font-size:15px;box-sizing:border-box;">
+    <input id="pw-dlg-new" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password" style="width:100%;padding:12px;margin-bottom:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,159,67,0.3);border-radius:8px;color:#fff;font-size:15px;box-sizing:border-box;">
+    <input id="pw-dlg-new2" type="password" placeholder="Repeat new password" autocomplete="new-password" style="width:100%;padding:12px;margin-bottom:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,159,67,0.3);border-radius:8px;color:#fff;font-size:15px;box-sizing:border-box;">
+    <div id="pw-dlg-err" style="font-size:12px;min-height:18px;margin-bottom:8px;"></div>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="pwDialogSave()">SAVE PASSWORD</button>
+    <button id="pw-dlg-cancel" class="btn btn-secondary" style="display:none;width:100%;" onclick="pwDialogClose()">CANCEL</button>
+  </div>
+</div>
 <div id="face-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99998;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#0d1b2a;border:1px solid rgba(255,159,67,0.4);border-radius:14px;padding:22px;width:100%;max-width:340px;text-align:center;">
-    <div style="font-size:14px;font-weight:700;color:#ff9f43;letter-spacing:1.5px;margin-bottom:6px;">🙂 FACE UNLOCK</div>
+    <div style="font-size:14px;font-weight:700;color:#ff9f43;letter-spacing:1.5px;margin-bottom:6px;">🙂 FACE UNLOCK &amp; PASSWORD</div>
     <div id="face-dlg-state" style="font-size:12px;margin-bottom:12px;"></div>
     <video id="face-dlg-video" playsinline muted style="display:none;width:170px;height:170px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:2px solid #ff9f43;margin:0 auto 10px;"></video>
     <div id="face-dlg-status" style="font-size:12px;color:#ddd;min-height:18px;margin-bottom:12px;"></div>
     <button id="face-dlg-setup" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="faceEnroll()">🙂 REGISTER MY FACE</button>
     <button id="face-dlg-remove" class="btn btn-sm" style="display:none;width:100%;margin-bottom:8px;background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);" onclick="faceRemove()">TURN OFF FACE UNLOCK</button>
+    <button class="btn btn-sm" style="width:100%;margin-bottom:8px;background:rgba(255,159,67,0.12);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="faceDialogClose();pwDialogOpen('change')">🔑 CHANGE PASSWORD</button>
     <button class="btn btn-secondary" style="width:100%;" onclick="faceDialogClose()">CLOSE</button>
     <div style="font-size:10.5px;color:rgba(255,255,255,0.4);margin-top:10px;line-height:1.5;">Your face data stays on this phone only (no photo is saved). Password always works as backup. Register on each device you use.</div>
   </div>
