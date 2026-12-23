@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aafb-v4';
+const CACHE_NAME = 'aafb-v5';
 const ASSETS = [
   '/Al-Ahmed-Fishing-Boat/',
   '/Al-Ahmed-Fishing-Boat/index.html',
@@ -40,17 +40,10 @@ self.addEventListener('fetch', function(e) {
     );
     return;
   }
-  // Cache-first for everything else (fonts, icons, face-unlock files); face files are saved on first use
+  // Cache-first for everything else (fonts, icons)
   e.respondWith(
     caches.match(e.request).then(function(cached) {
-      if (cached) return cached;
-      return fetch(e.request).then(function(res) {
-        if (res && res.ok && e.request.url.indexOf('/face/') !== -1) {
-          var copy = res.clone();
-          caches.open(CACHE_NAME).then(function(c) { c.put(e.request, copy); });
-        }
-        return res;
-      });
+      return cached || fetch(e.request);
     })
   );
 });
