@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Al Ahmed Fishing Boat</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0e222d">
 <style>
   :root {
     --navy: #0d1117;
@@ -697,52 +697,287 @@
   .btn-edit:hover { background: rgba(30,107,138,0.4); }
 </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+<style id="ui-v2">
+  /* =====================================================================
+     UI v2 — "Waterline". Sits after the original styles and refines them.
+     Delete this one block to go back to the previous look.
+     The day-theme badge still rotates the accent (--gold); the sea-coloured
+     surfaces stay the same every day.
+     ===================================================================== */
+  @font-face { font-family: 'Anek Latin'; src: url(ui/anek-latin.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+  @font-face { font-family: 'Anek Latin'; src: url(ui/anek-latin-ext.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap;
+    unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+
+  :root, body[class*="theme-"] {
+    --navy: #0a1a23; --deep: #0e222d; --ocean: #132c39; --teal: #1b3a49;
+    --card: #102631; --border: #24434f; --line-soft: #1b3641;
+    --text: #dbe8ea; --white: #f3f9f9; --muted: #92aab2;
+    --sale: #62d7a4; --cost: #ff917d;
+    --font: 'Anek Latin', 'Noto Sans', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  body { background: var(--navy); font-family: var(--font); font-size: 16px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+  button, input, select, textarea { font-family: var(--font); }
+  /* older markup sets fonts and tracking inline — bring it to the one typeface */
+  [style*="Space Grotesk"], [style*="JetBrains Mono"], [style*="Arial"] { font-family: var(--font) !important; }
+  [style*="letter-spacing"] { letter-spacing: 0 !important; }
+  [style*="font-size:9px"], [style*="font-size:10px"], [style*="font-size:11px"], [style*="font-size:10.5px"] { font-size: 13px !important; }
+  [style*="font-size:12px"] { font-size: 14px !important; }
+  [style*="font-size:13px"] { font-size: 15px !important; }
+  [style*="color:#2ecc71"] { color: var(--sale) !important; }
+  [style*="color:#e74c3c"] { color: var(--cost) !important; }
+
+  :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+  /* ---- header ---- */
+  .header { background: var(--deep); border-bottom: 1px solid var(--border); box-shadow: none; padding: 10px 24px; gap: 14px; }
+  .header-icon { line-height: 0; }
+  .header-icon svg { width: 54px; height: 38px; }
+  .header-title { font-family: var(--font); font-size: 22px; font-weight: 700; font-stretch: 88%; letter-spacing: 0; color: var(--white); text-shadow: none; line-height: 1.15; }
+  .header-sub { font-size: 14px; letter-spacing: 0; }
+
+  /* ---- desktop tabs ---- */
+  .nav { background: var(--deep); }
+  .nav-btn { font-family: var(--font); font-size: 15px; font-stretch: 92%; font-weight: 500; letter-spacing: 0; padding: 12px 10px; transition: color .15s; }
+  .nav-btn:hover { background: transparent; color: var(--white); }
+  .nav-btn.active { background: transparent; box-shadow: none; color: var(--white); border-bottom-color: var(--gold); }
+  .nav-btn.active .nav-ico { color: var(--gold); }
+
+  /* ---- status + tools bar ---- */
+  #sync-bar { background: var(--navy) !important; border-bottom: 1px solid var(--line-soft) !important; padding: 8px 24px !important; }
+  #theme-day-badge { font-family: var(--font); font-size: 13px; letter-spacing: 0; border-radius: 6px; background: var(--ocean); border-color: transparent; color: var(--text); }
+  #sync-last-saved { color: var(--muted) !important; }
+  #sync-bar .btn { background: transparent !important; color: var(--text) !important; border: 1px solid var(--border) !important; padding: 5px 11px; min-height: 0; font-size: 14px; }
+  #backup-reminder .btn { background: transparent !important; color: var(--text) !important; border: 1px solid #3a5f6d !important; }
+  #sync-bar .btn:hover { background: var(--ocean) !important; }
+  #backup-reminder { background: var(--ocean) !important; border-bottom: 1px solid var(--border) !important; padding: 10px 24px !important; }
+
+  /* ---- pages, cards ---- */
+  .page { padding-top: 22px; }
+  .page.active { animation: none; }
+  .page-title { font-family: var(--font); font-size: 28px; font-weight: 700; font-stretch: 88%; letter-spacing: 0; color: var(--white); margin-bottom: 18px; line-height: 1.15; gap: 10px; }
+  .page-title svg { color: var(--gold); flex: none; }
+  .card { background: var(--card); border: 1px solid var(--line-soft); border-radius: 10px; padding: 22px; backdrop-filter: none; margin-bottom: 18px; }
+  .card[style*="border-color"] { border-color: var(--line-soft) !important; }
+  .card-title { font-family: var(--font); font-size: 19px; font-weight: 650; letter-spacing: 0; color: var(--white); line-height: 1.25; margin-bottom: 14px; }
+  .card-title::after { display: none; }
+  .wave-divider { background: var(--border); height: 1px; opacity: 1; }
+
+  /* ---- forms ---- */
+  label { font-family: var(--font); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  input[type="date"], input[type="number"], input[type="text"], input[type="month"], input[type="tel"], select, textarea {
+    background-color: var(--navy) !important; border: 1px solid var(--border) !important; border-radius: 7px !important;
+    color: var(--white) !important; font-family: var(--font); font-size: 17px !important; font-weight: 500 !important; padding: 10px 12px !important; }
+  [data-rowid] input, [data-rowid] select { font-size: 16px !important; padding: 9px 9px !important; }
+  input::placeholder, textarea::placeholder { color: #6d8790; }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold) !important; box-shadow: none; }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: none; opacity: .75; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--gold); }
+
+  /* ---- buttons ---- */
+  .btn { font-family: var(--font); font-size: 16px; font-weight: 600; letter-spacing: 0; border-radius: 7px; padding: 10px 20px; line-height: 1.25; transition: background-color .15s, opacity .15s; }
+  .btn-sm { font-size: 14.5px; padding: 7px 13px; }
+  .btn-primary { background: var(--gold); color: #0a1a23; box-shadow: none; }
+  .btn-primary:hover { transform: none; box-shadow: none; background: var(--gold-light); }
+  .btn-primary[style*="26,122,74"] { background: var(--gold) !important; color: #0a1a23 !important; border: 0 !important; }
+  .btn:active { opacity: .75; }
+  .btn-danger { background: transparent; color: var(--cost); border: 1px solid #5a3a3a; }
+  .btn-edit { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+  /* ---- tables ---- */
+  table { font-size: 15px; }
+  th { background: transparent; color: var(--muted); font-family: var(--font); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 8px 12px; }
+  td { border-bottom-color: var(--line-soft); padding: 10px 12px; }
+  tr:hover td { background: rgba(255,255,255,.025); }
+  .badge { font-family: var(--font); font-size: 14px; border-radius: 5px; }
+  .badge-gold { background: var(--teal); color: var(--text); }
+
+  /* ---- number tiles ---- */
+  .stats-grid { gap: 1px; background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: 10px; overflow: hidden; }
+  .stat-card { background: var(--card) !important; border: 0 !important; border-radius: 0 !important; text-align: left; padding: 14px 16px; flex-grow: 1; }
+  .stat-label { font-family: var(--font); font-size: 14px; letter-spacing: 0; text-transform: none; margin-bottom: 2px; }
+  .stat-value { font-family: var(--font); font-size: 26px; font-weight: 650; font-stretch: 85%; line-height: 1.15; color: var(--white); }
+  .stat-value.green, .result-positive, .adv-paid { color: var(--sale); }
+  .stat-value.red, .result-negative, .adv-pending { color: var(--cost); }
+
+  /* ---- crew ticks ---- */
+  .checkbox-item { background: var(--navy); border-color: var(--border); border-radius: 7px; padding: 11px 12px; }
+  .checkbox-item span { font-size: 16px; font-weight: 500; }
+  .checkbox-item.checked { background: var(--teal); }
+  .check-box { width: 20px; height: 20px; border-width: 1.5px; }
+
+  .alert, .hc-status, .hc-issue { border-radius: 8px; }
+  .empty-state-cell { font-style: normal; }
+  .modal { border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .modal-title { font-family: var(--font); font-size: 20px; font-weight: 650; letter-spacing: 0; color: var(--white); }
+  #top-btn { background: var(--teal); color: var(--white); font-family: var(--font); font-size: 12px; letter-spacing: 0; border: 1px solid var(--border); }
+
+  /* ===== the month at sea ===== */
+  #sea { background: linear-gradient(var(--sky-a), var(--sky-b) 62%); border-radius: 12px; overflow: hidden; margin-bottom: 18px; position: relative; }
+  .sea-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 0 18px; }
+  #sea-month { font-size: 17px; font-weight: 600; color: var(--white); }
+  .sea-step { width: 44px; height: 44px; background: none; border: 0; border-radius: 8px; color: var(--white); cursor: pointer; }
+  .sea-step:disabled { opacity: .3; cursor: default; }
+  .sea-sum { padding: 0 18px; min-height: 84px; }
+  #sea-big { font-size: 44px; font-weight: 700; font-stretch: 80%; line-height: 1; color: #fff; }
+  #sea-note { font-size: 16px; color: #dcebee; margin-top: 4px; }
+  #sea-note b { font-weight: 650; color: #fff; }
+  #sea-chart { display: block; width: 100%; height: 190px; cursor: pointer; touch-action: pan-y; }
+  #sea-chart text { font-family: var(--font); font-size: 13px; fill: #cfe2e6; }
+  .sea-foot { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 8px 16px; padding: 10px 18px 14px; background: #0c3444; color: #cfe2e6; font-size: 14px; }
+  .sea-foot b { display: block; font-size: 20px; font-weight: 650; font-stretch: 85%; line-height: 1.2; color: #fff; }
+  .sea-key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  body { --sky-a: #15394d; --sky-b: #3f7187; --disc: #f4e9c6; }
+  body[data-sky="dawn"]  { --sky-a: #243a5c; --sky-b: #a9666a; --disc: #ffd9a0; }
+  body[data-sky="dusk"]  { --sky-a: #2b2f57; --sky-b: #b0603f; --disc: #ffc27a; }
+  body[data-sky="night"] { --sky-a: #102c43; --sky-b: #2b5a75; --disc: #e8eef0; }
+
+  /* ===== records log ===== */
+  .rec { border: 1px solid var(--line-soft); border-radius: 9px; margin-bottom: 10px; background: var(--navy); overflow: hidden; transition: box-shadow .4s, border-color .4s; }
+  .rec summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto 20px; gap: 2px 12px; align-items: center; padding: 12px 14px; }
+  .rec summary::-webkit-details-marker { display: none; }
+  .rec-date { font-size: 18px; font-weight: 650; color: var(--white); }
+  .rec-day { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+  .rec-profit { font-size: 20px; font-weight: 650; font-stretch: 88%; text-align: right; }
+  .rec-sub { grid-column: 1 / 3; font-size: 14px; color: var(--muted); }
+  .rec-chev { grid-column: 3; grid-row: 1 / 3; color: var(--muted); transition: transform .15s; }
+  .rec[open] .rec-chev { transform: rotate(180deg); }
+  .rec-body { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line-soft); }
+  .rec-col { padding: 12px 14px; min-width: 0; }
+  .rec-col + .rec-col { border-left: 1px solid var(--line-soft); }
+  .rec-h, .rec-line { display: flex; justify-content: space-between; gap: 12px; }
+  .rec-h { font-weight: 650; font-size: 15px; padding-bottom: 6px; }
+  .rec-line { padding: 6px 0; border-top: 1px solid var(--line-soft); font-size: 15px; }
+  .rec-line small { display: block; font-size: 14px; color: var(--muted); }
+  .rec-line > span:last-child { white-space: nowrap; }
+  .rec-act { grid-column: 1 / -1; display: flex; gap: 8px; padding: 0 14px 14px; }
+  .rec-total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding: 12px 14px; background: var(--teal); border-radius: 9px; font-weight: 600; font-size: 15px; }
+
+  .act-stack { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; text-align: left !important; }
+  .act-stack .btn { margin: 0 !important; padding: 10px 16px !important; }
+  .act-stack .btn:not(.btn-primary), .act-stack > div .btn-primary { background: transparent !important; color: var(--text) !important; border: 1px solid #3a5f6d !important; }
+  .act-stack > div:has(.btn) { display: contents; }
+
+  /* ===== lock screen: Harnai harbour ===== */
+  #lock-screen { background: linear-gradient(var(--sky-a), var(--sky-b) 78%) !important; justify-content: flex-start !important; padding: max(9vh, 40px) 20px 0; overflow-y: auto; }
+  #lock-screen > div { position: relative; }
+  #lock-scene { position: fixed !important; left: 0; right: 0; bottom: 0; height: 46vh; pointer-events: none; }
+  #lock-scene svg { width: 100%; height: 100%; display: block; }
+  .lock-name { font-size: 40px; font-weight: 750; font-stretch: 80%; line-height: 1; color: #fff; text-align: center; text-wrap: balance; margin-bottom: 26px; }
+  .lock-card { width: 100%; max-width: 330px; }
+  .lock-card label { display: block; color: #fff; font-size: 16px; margin-bottom: 6px; }
+  #lock-input { width: 100%; padding: 13px 14px; background: rgba(5,18,26,.72); border: 1px solid rgba(255,255,255,.4); border-radius: 8px; color: #fff; font-size: 20px; }
+  #lock-error { color: #ffd0c6; font-size: 15px; min-height: 24px; padding-top: 2px; }
+  .lock-go { width: 100%; padding: 14px; font-size: 18px; }
+  .bob { animation: bob 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 90%; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(5px) rotate(1.2deg); } }
+  @media (prefers-reduced-motion: reduce) { .bob { animation: none; } }
+
+  /* ===== phone ===== */
+  .more-badge { margin-left: auto; background: var(--cost); color: #0a1a23; border-radius: 6px; padding: 0 8px; font-weight: 700; font-size: 14px; }
+  .more-badge:empty { display: none; }
+  @media (max-width: 600px) {
+    .header { padding: 7px 14px; gap: 10px; }
+    .header-icon svg { width: 44px; height: 31px; }
+    .header-title { font-size: 20px; }
+    .header-sub { display: none; }
+    #sync-bar { flex-direction: row !important; align-items: center !important; flex-wrap: nowrap !important; padding: 6px 14px !important; background: var(--navy) !important; }
+    #sync-bar > div:first-child { font-size: 13px !important; line-height: 1.3; gap: 6px 8px !important; min-width: 0; }
+    #sync-bar > div:last-child { overflow: visible; -webkit-mask-image: none; mask-image: none; flex: none; padding: 0; }
+    /* the other tools live in More on a phone */
+    #sync-bar > div:last-child > *:not(#gdrive-connect-btn):not(#gdrive-save-btn) { display: none !important; }
+    #sync-bar .btn { font-size: 14px !important; padding: 7px 11px !important; }
+    #backup-reminder { padding: 10px 14px 12px !important; gap: 8px !important; }
+    #backup-reminder > span:first-child { display: none; }
+    #backup-reminder-text { flex: 1 1 100% !important; }
+    .page { padding: 14px 12px 96px; }
+    .page-title { font-size: 25px; margin-bottom: 14px; }
+    .page-title svg { display: none; }
+    .card { padding: 16px 14px; }
+    .card > .btn-primary, .form-group > .btn-primary { width: 100%; min-height: 48px; }
+    .act-stack .btn { flex: 1 1 calc(50% - 4px); min-height: 50px; padding: 8px 10px !important; }
+    .act-stack > .btn-primary { flex-basis: 100%; }
+    .stats-grid { gap: 1px; grid-template-columns: repeat(2, 1fr); }
+    .stats-grid > .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .stat-value { font-size: 23px; }
+    table { font-size: 15px; }
+    th, td { padding: 9px 9px !important; }
+    th { white-space: normal !important; vertical-align: bottom; }
+    td .btn-sm { padding: 6px 10px; }
+    #global-toast { bottom: calc(80px + env(safe-area-inset-bottom)) !important; width: calc(100vw - 28px); text-align: center; padding: 12px 14px !important; }
+    [data-rowid] { border-color: var(--border); }
+    .rec-body { grid-template-columns: 1fr; }
+    .rec-col + .rec-col { border-left: 0; border-top: 1px solid var(--line-soft); }
+    #bottom-nav { background: var(--deep); border-top: 1px solid var(--border); box-shadow: none; }
+    .bnav-btn { font-family: var(--font); font-size: 13px; font-weight: 500; letter-spacing: 0; padding: 8px 2px 7px; border-top: 0; gap: 2px; position: relative; }
+    .bnav-btn .bnav-ico { padding: 3px 16px; border-radius: 14px; line-height: 0; }
+    .bnav-btn .bnav-ico svg { width: 22px; height: 22px; }
+    .bnav-btn.active { background: none; color: var(--white); }
+    .bnav-btn.active .bnav-ico { background: var(--gold); color: #0a1a23; }
+    #bnav-more.has-alert::after { content: ''; position: absolute; top: 9px; left: calc(50% + 12px); width: 9px; height: 9px; border-radius: 50%; background: var(--cost); }
+    #more-sheet { background: rgba(3,12,18,.7); backdrop-filter: none; }
+    #more-sheet-panel { border-top: 0; background: var(--deep); }
+    .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .more-item { font-family: var(--font); font-size: 16px; font-weight: 500; letter-spacing: 0; margin: 0; padding: 12px; gap: 10px; background: var(--ocean); border-color: transparent; border-radius: 9px; line-height: 1.2; }
+    .more-item.active { background: var(--teal); color: var(--white); border-color: var(--gold); }
+    .more-item .more-ico { line-height: 0; color: var(--gold); }
+    #more-sheet .btn { min-height: 44px; background: transparent !important; color: var(--text) !important; border: 1px solid var(--border) !important; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+    #more-sheet .btn[style*="display:none"] { display: none; }
+    #more-sheet .btn[style*="display: none"] { display: none; }
+  }
+  @media (max-width: 380px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .bnav-btn { font-size: 12px; } #sea-big { font-size: 38px; } }
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="boat" viewBox="0 0 140 96">
+  <path d="M46 52V12M46 14L20 50M46 14L112 47" fill="none" stroke="#c9d8da" stroke-width="1.6"/>
+  <path d="M46 12l17 4.500-17 4.500z" fill="var(--gold)"/>
+  <path d="M20 57V37h30v20z" fill="#f1efe4"/><path d="M16 38l3-5h33l3 5z" fill="#d9503f"/>
+  <path d="M25 42h8v8h-8zM37 42h8v8h-8z" fill="#17404f"/>
+  <path d="M6 54c34 7 82 6 128-18-5 15-13 29-25 43-2 3-5 4-9 4H24C14 83 8 70 6 54z" fill="#1f8fa0"/>
+  <path d="M6 54c34 7 82 6 128-18l-4 9C88 66 40 68 8 62z" fill="#f6f3e8"/>
+  <path d="M9 66c36 5 76 3 116-13l-4 8C84 74 44 77 12 73z" fill="#e8b23a"/>
+  <path d="M17 78c30 2 64 1 97-5l-5 6c-2 3-5 4-9 4H24c-3 0-5-2-7-5z" fill="#b63d33"/>
+</symbol>
+<symbol id="fort" viewBox="0 0 300 40" preserveAspectRatio="xMidYMax meet">
+  <path d="M0 40l14-9 20-4 4-9h8v-4h6v4h22v-3h5v3h30v-7h4V6h12v5h4v7h34v-4h6v4h30v-3h5v3h25v6h26l10 7 35 9z"/>
+</symbol></defs></svg>
 
 <!-- PASSWORD LOCK SCREEN -->
-<div id="lock-screen" style="
-  position:fixed;top:0;left:0;width:100%;height:100%;
-  background:linear-gradient(135deg,#0d1117 0%,#0d2137 50%,#0d1117 100%);
-  display:flex;align-items:center;justify-content:center;
-  z-index:99999;flex-direction:column;
-">
-  <div style="text-align:center;margin-bottom:32px;">
-    <div style="font-size:56px;margin-bottom:12px;">⚓</div>
-    <div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:#ff9f43;letter-spacing:3px;">Al Ahmed Fishing Boat</div>
-    <div style="font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:2px;margin-top:6px;">FLEET MANAGEMENT SYSTEM</div>
-  </div>
-
-  <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,159,67,0.3);border-radius:16px;padding:36px 40px;width:320px;text-align:center;">
-    <div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:#ff9f43;letter-spacing:2px;margin-bottom:20px;">🔒 ENTER PASSWORD</div>
-    <input type="password" id="lock-input"
-      placeholder="Password"
-      style="width:100%;padding:14px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,159,67,0.3);border-radius:8px;color:#fff;font-size:18px;text-align:center;letter-spacing:4px;outline:none;margin-bottom:16px;box-sizing:border-box;"
-      onkeydown="if(event.key==='Enter') checkPassword()"
-    >
-    <div id="lock-error" style="color:#e74c3c;font-size:12px;margin-bottom:12px;min-height:18px;"></div>
-    <button onclick="checkPassword()" style="
-      width:100%;padding:14px;background:linear-gradient(135deg,#ff9f43,#a07830);
-      border:none;border-radius:8px;color:#0d1117;font-family:'Space Grotesk',sans-serif;
-      font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;
-    ">UNLOCK →</button>
+<div id="lock-screen" style="position:fixed;inset:0;display:flex;align-items:center;flex-direction:column;z-index:99999;">
+  <div id="lock-scene" aria-hidden="true"><svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice">
+    <circle cx="700" cy="112" r="34" fill="var(--disc)" opacity=".92"/>
+    <use href="#fort" x="452" y="122" width="250" height="34" fill="#0d2634" opacity=".8"/>
+    <path d="M0 155H1200V420H0z" fill="#1a5265"/>
+    <path d="M652 166h96M668 178h66M660 192h84M682 206h40" stroke="var(--disc)" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+    <path d="M0 226q50-12 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V420H0z" fill="#15475a"/>
+    <use class="bob" href="#boat" x="510" y="168" width="180" height="124"/>
+    <path d="M0 278q40-13 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0V420H0z" fill="#103a4b"/>
+    <path d="M0 338q60-14 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0V420H0z" fill="#0b2c3a"/>
+  </svg></div>
+  <div class="lock-name">Al Ahmed<br>Fishing Boat</div>
+  <div class="lock-card">
+    <label for="lock-input">Password</label>
+    <input type="password" id="lock-input" autocomplete="current-password" onkeydown="if(event.key==='Enter') checkPassword()">
+    <div id="lock-error" role="alert"></div>
+    <button onclick="checkPassword()" class="btn btn-primary lock-go">Unlock</button>
     <div id="face-panel" style="display:none;margin-top:18px;border-top:1px solid rgba(255,159,67,0.2);padding-top:16px;">
       <video id="face-video" playsinline muted style="display:none;width:150px;height:150px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:2px solid #ff9f43;margin:0 auto 10px;"></video>
       <div id="face-status" style="font-size:12px;color:rgba(255,255,255,0.65);min-height:18px;margin-bottom:10px;"></div>
-      <button id="face-retry" onclick="faceUnlockStart()" style="width:100%;padding:12px;background:rgba(255,159,67,0.12);border:1px solid rgba(255,159,67,0.45);border-radius:8px;color:#ff9f43;font-size:12px;font-weight:700;letter-spacing:1.5px;cursor:pointer;">🙂 UNLOCK WITH FACE</button>
+      <button id="face-retry" onclick="faceUnlockStart()" style="width:100%;padding:12px;background:rgba(255,159,67,0.12);border:1px solid rgba(255,159,67,0.45);border-radius:8px;color:#ff9f43;font-size:12px;font-weight:700;letter-spacing:1.5px;cursor:pointer;">Unlock with face</button>
     </div>
   </div>
 
-  <div style="margin-top:24px;font-size:11px;color:rgba(255,255,255,0.2);letter-spacing:1px;">
-    Authorised Personnel Only
-  </div>
 </div>
 
 <div class="header" id="app-header">
-  <div class="header-icon">⚓</div>
+  <div class="header-icon"><svg aria-hidden="true"><use href="#boat"/></svg></div>
   <div>
     <div class="header-title">Al Ahmed Fishing Boat</div>
-    <div class="header-sub">Fleet Management & Share Distribution System</div>
+    <div class="header-sub">Fleet records and crew shares</div>
   </div>
 </div>
 
@@ -768,29 +1003,29 @@
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <button id="gdrive-connect-btn" class="btn btn-sm" style="background:rgba(66,133,244,0.2);color:#7eaaff;border:1px solid rgba(66,133,244,0.4)" onclick="gdriveConnect()">
-      ☁ CONNECT GOOGLE DRIVE
+      Connect Google Drive
     </button>
-    <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="toggleCalculator()" title="Calculator">🧮 CALC</button>
+    <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="toggleCalculator()" title="Calculator">Calculator</button>
     <button id="gdrive-save-btn" class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);display:none" onclick="gdriveSave(true)">
-      ☁ SAVE TO DRIVE
+      Save to Drive
     </button>
     <button id="gdrive-load-btn" class="btn btn-sm" style="background:rgba(30,107,138,0.25);color:#7ecfed;border:1px solid rgba(30,107,138,0.5);display:none" onclick="gdriveLoad()">
-      ☁ LOAD FROM DRIVE
+      Load from Drive
     </button>
-    <button class="btn btn-sm" style="background:rgba(100,100,100,0.2);color:#aaa;border:1px solid rgba(100,100,100,0.3)" onclick="exportData()">⬇ LOCAL BACKUP</button>
-    <button class="btn btn-wa btn-sm" onclick="shareBackup()" title="Send the backup file to WhatsApp or any app (keep it in your own chat — it contains all business data)">📤 SHARE BACKUP</button>
+    <button class="btn btn-sm" style="background:rgba(100,100,100,0.2);color:#aaa;border:1px solid rgba(100,100,100,0.3)" onclick="exportData()">Local backup</button>
+    <button class="btn btn-wa btn-sm" onclick="shareBackup()" title="Send the backup file to WhatsApp or any app (keep it in your own chat — it contains all business data)">Share backup</button>
     <label class="btn btn-sm" style="background:rgba(100,100,100,0.2);color:#aaa;border:1px solid rgba(100,100,100,0.3);cursor:pointer;margin:0;">
-      ⬆ LOCAL RESTORE
+      Local restore
       <input type="file" accept=".json,.txt,application/json,text/plain" id="import-file-input" style="display:none" onchange="importData(event)">
     </label>
-    <button id="undo-restore-btn" class="btn btn-sm" style="display:none;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);" onclick="undoLastRestore()" title="Go back to your data as it was just before the last restore">↩ UNDO RESTORE</button>
-    <button id="mt-btn" class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="showPage(13)" title="Track repairs and services for each boat, engine and net">🛠 MAINTENANCE<span id="mt-badge"></span></button>
-    <button id="lock-btn" class="btn btn-sm" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);" onclick="showPage(12)" title="Lock settled periods so they cannot change by accident">🔒 LOCKS<span id="lock-badge"></span></button>
-    <button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.4);" onclick="showPage(11)" title="Compare two periods and explain why a share was higher or lower">📈 COMPARE</button>
-    <button id="health-btn" class="btn btn-sm" style="background:rgba(74,222,128,0.15);color:#4ade80;border:1px solid rgba(74,222,128,0.4);" onclick="showPage(10)" title="Check your records for mistakes before paying shares">🩺 CHECK<span id="health-badge"></span></button>
-    <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="showPage(9)" title="Add or edit crew, suppliers, fish names, categories">⚙ MANAGE</button>
-    <button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="faceDialogOpen()" title="Unlock the app with your face">🙂 FACE</button>
-    <button class="btn btn-sm" style="background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);" onclick="logout()">🔒 LOGOUT</button>
+    <button id="undo-restore-btn" class="btn btn-sm" style="display:none;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);" onclick="undoLastRestore()" title="Go back to your data as it was just before the last restore">Undo restore</button>
+    <button id="mt-btn" class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="showPage(13)" title="Track repairs and services for each boat, engine and net">Maintenance<span id="mt-badge"></span></button>
+    <button id="lock-btn" class="btn btn-sm" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);" onclick="showPage(12)" title="Lock settled periods so they cannot change by accident">Locks<span id="lock-badge"></span></button>
+    <button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.4);" onclick="showPage(11)" title="Compare two periods and explain why a share was higher or lower">Compare</button>
+    <button id="health-btn" class="btn btn-sm" style="background:rgba(74,222,128,0.15);color:#4ade80;border:1px solid rgba(74,222,128,0.4);" onclick="showPage(10)" title="Check your records for mistakes before paying shares">Check<span id="health-badge"></span></button>
+    <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="showPage(9)" title="Add or edit crew, suppliers, fish names, categories">Manage</button>
+    <button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="faceDialogOpen()" title="Unlock the app with your face">Face</button>
+    <button class="btn btn-sm" style="background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);" onclick="logout()">Logout</button>
   </div>
 </div>
 
@@ -798,19 +1033,32 @@
 <div id="backup-reminder" style="display:none;background:rgba(255,159,67,0.1);border-bottom:1px solid rgba(255,159,67,0.35);padding:10px 20px;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--text);">
   <span style="font-size:16px;">💾</span>
   <span id="backup-reminder-text" style="flex:1;min-width:200px;line-height:1.5;"></span>
-  <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.45);" onclick="exportData()">⬇ BACKUP NOW</button>
-  <button class="btn btn-wa btn-sm" onclick="shareBackup()">📤 SHARE</button>
-  <button class="btn btn-sm" style="background:transparent;color:var(--muted);border:1px solid var(--border);" onclick="snoozeBackupReminder()">LATER</button>
+  <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.45);" onclick="exportData()">Backup now</button>
+  <button class="btn btn-wa btn-sm" onclick="shareBackup()">Share</button>
+  <button class="btn btn-sm" style="background:transparent;color:var(--muted);border:1px solid var(--border);" onclick="snoozeBackupReminder()">Later</button>
 </div>
 
 <!-- ===== PAGE 1: DAILY RECORDS ===== -->
 <div class="page active" id="page1">
-  <div class="page-title">⚓ Daily Sales & Expenses</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 7v13M6 12H3a9 9 0 0 0 18 0h-3M8.5 9.5l3.5 2 3.5-2"/></svg>Daily Sales & Expenses</div>
   <datalist id="buyer-datalist"></datalist>
+
+  <!-- ===== THE MONTH AT SEA: sales above the waterline, expenses below ===== -->
+  <section id="sea" aria-label="This month at a glance">
+    <div class="sea-top"><span id="sea-month"></span><span>
+      <button class="sea-step" id="sea-prev" onclick="seaStep(-1)" aria-label="Previous month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="sea-step" id="sea-next" onclick="seaStep(1)" aria-label="Next month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+    <div class="sea-sum" aria-live="polite"><div id="sea-big"></div><div id="sea-note"></div></div>
+    <svg id="sea-chart" role="img" onclick="seaPick(event)"></svg>
+    <div class="sea-foot">
+      <span><i class="sea-key" style="background:var(--sale)"></i>Sales<b id="sea-sales"></b></span>
+      <span><i class="sea-key" style="background:var(--cost)"></i>Expenses<b id="sea-exp"></b></span>
+      <span>Days fished<b id="sea-days"></b></span>
+    </div>
+  </section>
 
   <!-- ===== CROSS-CHECK DATE — see Daily/Attendance/Payments for one date at once ===== -->
   <div class="card" style="border-color:rgba(255,159,67,0.35);">
-    <div class="card-title">🔍 Cross-Check Date</div>
+    <div class="card-title">Cross-Check Date</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6;">
       Verify a date against your notes in one place — Daily Record, Shareholder Attendance,
       and Advances &amp; Payments all shown together, with a direct Edit button for each.
@@ -821,7 +1069,7 @@
         <input type="date" id="xd-date">
       </div>
       <div class="form-group" style="justify-content:flex-end;">
-        <button class="btn btn-primary" onclick="crossCheckDate()">🔍 CHECK DATE</button>
+        <button class="btn btn-primary" onclick="crossCheckDate()">Check date</button>
       </div>
     </div>
     <div id="xd-results" style="display:none;margin-top:16px;">
@@ -850,8 +1098,8 @@
     <!-- SALES SECTION -->
     <div style="margin-bottom:20px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <span style="font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:1.5px;color:#2ecc71;">SALES ITEMS</span>
-        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#2ecc71;border:1px solid rgba(26,122,74,0.5)" onclick="addSaleRow()">+ ADD SALE</button>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:1.5px;color:#2ecc71;">Sales items</span>
+        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#2ecc71;border:1px solid rgba(26,122,74,0.5)" onclick="addSaleRow()">+ Add sale</button>
       </div>
       <div class="row-headers" style="display:grid;grid-template-columns:1.2fr 1fr 1.1fr 75px 90px 100px auto;gap:6px;margin-bottom:4px;padding:0 2px;">
         <span style="font-size:10px;color:var(--muted);letter-spacing:0.5px;">FISH</span>
@@ -872,8 +1120,8 @@
     <!-- EXPENSES SECTION -->
     <div style="margin-bottom:20px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <span style="font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:1.5px;color:#e74c3c;">EXPENSE ITEMS</span>
-        <button class="btn btn-sm" style="background:rgba(192,57,43,0.25);color:#e74c3c;border:1px solid rgba(192,57,43,0.5)" onclick="addExpenseRow()">+ ADD EXPENSE</button>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:1.5px;color:#e74c3c;">Expense items</span>
+        <button class="btn btn-sm" style="background:rgba(192,57,43,0.25);color:#e74c3c;border:1px solid rgba(192,57,43,0.5)" onclick="addExpenseRow()">+ Add expense</button>
       </div>
       <div class="row-headers" style="display:grid;grid-template-columns:120px 1fr 70px 90px 1fr 110px auto;gap:5px;margin-bottom:4px;padding:0 2px;">
         <span style="font-size:10px;color:var(--muted);">CATEGORY</span>
@@ -891,7 +1139,7 @@
       </div>
     </div>
 
-    <button class="btn btn-primary" onclick="addDailyRecord()">✓ SAVE DAILY RECORD</button>
+    <button class="btn btn-primary" onclick="addDailyRecord()">Save daily record</button>
   </div>
 
   <div class="stats-grid" id="p1-stats">
@@ -903,7 +1151,7 @@
 
   <!-- DATE RANGE FILTER & EXPORT -->
   <div class="card" style="border-color:rgba(255,159,67,0.3);">
-    <div class="card-title">📅 Date Range Report</div>
+    <div class="card-title">Date Range Report</div>
     <div class="form-row" style="align-items:flex-end;gap:12px;flex-wrap:wrap;">
       <div class="form-group">
         <label>From Date</label>
@@ -914,14 +1162,14 @@
         <input type="date" id="p1-to-date">
       </div>
       <div class="form-group" style="justify-content:flex-end;">
-        <button class="btn btn-primary" onclick="generateP1Report()">🔍 GENERATE REPORT</button>
+        <button class="btn btn-primary" onclick="generateP1Report()">Generate report</button>
       </div>
     </div>
     <div id="p1-report-results" style="display:none;margin-top:14px;">
       <div id="p1-report-stats" class="stats-grid" style="margin-bottom:12px;"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="exportP1PDF()">⬇ EXPORT PDF</button>
-        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportP1CSV()">⬇ EXPORT CSV (Excel)</button>
+        <button class="btn btn-primary" onclick="exportP1PDF()">Export PDF</button>
+        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportP1CSV()">Export CSV (Excel)</button>
       </div>
     </div>
   </div>
@@ -937,7 +1185,7 @@
 
 <!-- ===== PAGE 2: SHAREHOLDER ATTENDANCE ===== -->
 <div class="page" id="page2">
-  <div class="page-title">👥 Shareholder Attendance</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4.4 4.2 2.6 4.5 5.3"/></svg>Shareholder Attendance</div>
 
   <div class="card">
     <div class="card-title">Record Attendance</div>
@@ -975,9 +1223,9 @@
     <div id="paagi-section" style="display:none;border:1px solid rgba(248,113,113,0.3);border-radius:10px;padding:14px 16px;margin-bottom:18px;background:rgba(248,113,113,0.03);">
       <div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:#f87171;letter-spacing:0.5px;margin-bottom:4px;">🎯 PAAGI (CAST NET) — SQUID FISHING</div>
       <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">
-        Each boat that cast a net gets one full Paagi share that day. Pick the boat, then tap + ADD PAAGI, pick the person (from those marked present) and enter their %. If one person cast the net, leave 100%. Each boat's Paagi must total 100%.
+        Each boat that cast a net gets one full Paagi share that day. Pick the boat, then tap + Add Paagi, pick the person (from those marked present) and enter their %. If one person cast the net, leave 100%. Each boat's Paagi must total 100%.
       </div>
-      <div class="paagi-boat" data-boat="1" style="border:1px solid rgba(248,113,113,0.2);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:rgba(248,113,113,0.04);"><div style="font-size:12px;font-weight:700;color:#f87171;margin-bottom:8px;">🚤 PAAGI — BOAT 1</div><select id="paagi-boat-1" onmousedown="paagiFillBoat(this)" onfocus="paagiFillBoat(this)" ontouchstart="paagiFillBoat(this)" onchange="updatePaagiRemaining()" style="width:100%;margin-bottom:10px;padding:9px 10px;background:rgba(13,17,23,0.8);border:1px solid rgba(248,113,113,0.4);border-radius:6px;color:#fff;font-size:13px;font-weight:600;"></select><div id="paagi-lines-1"></div><button type="button" class="btn btn-sm" onclick="addPaagiLine(1)" style="background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.4);">+ ADD PAAGI</button><div id="paagi-remaining-1" style="margin-top:8px;font-size:12px;font-weight:700;color:var(--muted);"></div></div><div class="paagi-boat" data-boat="2" style="border:1px solid rgba(248,113,113,0.2);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:rgba(248,113,113,0.04);"><div style="font-size:12px;font-weight:700;color:#f87171;margin-bottom:8px;">🚤 PAAGI — BOAT 2 <span style="font-weight:400;color:var(--muted);">(optional — only if a second boat went)</span></div><select id="paagi-boat-2" onmousedown="paagiFillBoat(this)" onfocus="paagiFillBoat(this)" ontouchstart="paagiFillBoat(this)" onchange="updatePaagiRemaining()" style="width:100%;margin-bottom:10px;padding:9px 10px;background:rgba(13,17,23,0.8);border:1px solid rgba(248,113,113,0.4);border-radius:6px;color:#fff;font-size:13px;font-weight:600;"></select><div id="paagi-lines-2"></div><button type="button" class="btn btn-sm" onclick="addPaagiLine(2)" style="background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.4);">+ ADD PAAGI</button><div id="paagi-remaining-2" style="margin-top:8px;font-size:12px;font-weight:700;color:var(--muted);"></div></div>
+      <div class="paagi-boat" data-boat="1" style="border:1px solid rgba(248,113,113,0.2);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:rgba(248,113,113,0.04);"><div style="font-size:12px;font-weight:700;color:#f87171;margin-bottom:8px;">🚤 PAAGI — BOAT 1</div><select id="paagi-boat-1" onmousedown="paagiFillBoat(this)" onfocus="paagiFillBoat(this)" ontouchstart="paagiFillBoat(this)" onchange="updatePaagiRemaining()" style="width:100%;margin-bottom:10px;padding:9px 10px;background:rgba(13,17,23,0.8);border:1px solid rgba(248,113,113,0.4);border-radius:6px;color:#fff;font-size:13px;font-weight:600;"></select><div id="paagi-lines-1"></div><button type="button" class="btn btn-sm" onclick="addPaagiLine(1)" style="background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.4);">+ Add Paagi</button><div id="paagi-remaining-1" style="margin-top:8px;font-size:12px;font-weight:700;color:var(--muted);"></div></div><div class="paagi-boat" data-boat="2" style="border:1px solid rgba(248,113,113,0.2);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:rgba(248,113,113,0.04);"><div style="font-size:12px;font-weight:700;color:#f87171;margin-bottom:8px;">🚤 PAAGI — BOAT 2 <span style="font-weight:400;color:var(--muted);">(optional — only if a second boat went)</span></div><select id="paagi-boat-2" onmousedown="paagiFillBoat(this)" onfocus="paagiFillBoat(this)" ontouchstart="paagiFillBoat(this)" onchange="updatePaagiRemaining()" style="width:100%;margin-bottom:10px;padding:9px 10px;background:rgba(13,17,23,0.8);border:1px solid rgba(248,113,113,0.4);border-radius:6px;color:#fff;font-size:13px;font-weight:600;"></select><div id="paagi-lines-2"></div><button type="button" class="btn btn-sm" onclick="addPaagiLine(2)" style="background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.4);">+ Add Paagi</button><div id="paagi-remaining-2" style="margin-top:8px;font-size:12px;font-weight:700;color:var(--muted);"></div></div>
     </div>
 
     <div class="card-title">Select Present Shareholders</div>
@@ -985,9 +1233,9 @@
     <div id="p2-weights-note" style="display:none;border:1px solid rgba(255,159,67,0.35);border-radius:10px;padding:12px 14px;margin-top:12px;background:rgba(255,159,67,0.04);"></div>
     <br>
     <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;">
-      <button class="btn btn-primary" onclick="saveAttendance()">✓ SAVE ATTENDANCE</button>
-      <button class="btn" style="background:rgba(30,107,138,0.3);color:#7ecfed;border:1px solid rgba(30,107,138,0.5)" onclick="selectAll()">SELECT ALL</button>
-      <button class="btn btn-danger" onclick="clearAll()">CLEAR ALL</button>
+      <button class="btn btn-primary" onclick="saveAttendance()">Save attendance</button>
+      <button class="btn" style="background:rgba(30,107,138,0.3);color:#7ecfed;border:1px solid rgba(30,107,138,0.5)" onclick="selectAll()">Select all</button>
+      <button class="btn btn-danger" onclick="clearAll()">Clear all</button>
     </div>
   </div>
 
@@ -1016,7 +1264,7 @@
 
 <!-- ===== PAGE 3: SHARE CALCULATION ===== -->
 <div class="page" id="page3">
-  <div class="page-title">📊 Share Calculation</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M9 20V4M14 20v-7M19 20V8"/></svg>Share Calculation</div>
 
   <div class="card">
     <div class="card-title">Calculation Period</div>
@@ -1035,16 +1283,16 @@
       </div>
     </div>
 
-    <button class="btn btn-primary" onclick="calculateShares()">⚡ CALCULATE SHARES</button>
+    <button class="btn btn-primary" onclick="calculateShares()">Calculate shares</button>
   </div>
 
   <!-- Saved Periods Panel -->
   <div class="card" id="p3-saved-periods-panel" style="border-color:rgba(255,159,67,0.2);">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-      <div class="card-title" style="margin-bottom:0">↩ Saved Period Settlements <span id="saved-period-count" style="font-size:11px;color:var(--muted);">(0 periods saved)</span></div>
+      <div class="card-title" style="margin-bottom:0">Saved Period Settlements <span id="saved-period-count" style="font-size:11px;color:var(--muted);">(0 periods saved)</span></div>
       <div style="display:flex;gap:8px;">
-        <button class="btn btn-sm" style="background:rgba(30,107,138,0.25);color:#7ecfed;border:1px solid rgba(30,107,138,0.5)" onclick="toggleSavedPeriods()">▼ SHOW / HIDE</button>
-        <button class="btn btn-danger btn-sm" onclick="clearSavedPeriods()">✕ CLEAR ALL</button>
+        <button class="btn btn-sm" style="background:rgba(30,107,138,0.25);color:#7ecfed;border:1px solid rgba(30,107,138,0.5)" onclick="toggleSavedPeriods()">Show / hide</button>
+        <button class="btn btn-danger btn-sm" onclick="clearSavedPeriods()">Clear all</button>
       </div>
     </div>
     <div id="saved-periods-list" style="display:none;margin-top:14px;">
@@ -1057,12 +1305,12 @@
     <div id="p3-health-banner" style="margin-bottom:14px;"></div>
     <div class="stats-grid" id="p3-stats"></div>
 
-    <div style="text-align:center;margin:18px 0;">
-      <button class="btn btn-primary" style="background:linear-gradient(135deg,var(--gold) 0%,var(--gold-light) 100%);color:#0d1117;font-weight:700;padding:12px 28px;" onclick="exportShareTransparencyPDF()">📄 EXPORT TRANSPARENCY REPORT (PDF) — SHOW TO CREW</button>
-      <button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.45);padding:12px 18px;margin-left:8px;" onclick="cmpOpenFromShareCalc()">📈 COMPARE WITH PREVIOUS PERIOD</button>
-      <button class="btn btn-sm" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);padding:12px 18px;margin-left:8px;" onclick="lockOpenFromShareCalc()">🔒 LOCK THIS PERIOD (after paying)</button>
-      <div style="margin-top:12px;"><button class="btn btn-primary btn-sm" style="padding:12px 18px;margin-bottom:6px;" onclick="exportAllSharePDF()">📑 EXPORT ALL SHAREHOLDERS (PDF)</button>
-  <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);padding:12px 18px;margin-left:8px;margin-bottom:6px;" onclick="exportShareTXT()">📝 EXPORT TXT (for ledger)</button><button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.45);padding:12px 18px;margin-left:8px;" onclick="copyShareText()">📋 COPY AS TEXT</button></div><div style="font-size:11px;color:var(--muted);margin-top:8px;">Full day-wise breakdown + category expenses, explained plainly — so every rupee is accounted for.</div>
+    <div class="act-stack" style="margin:18px 0;">
+      <button class="btn btn-primary" style="" onclick="exportShareTransparencyPDF()">Transparency report for crew (PDF)</button>
+      <button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.45);padding:12px 18px;margin-left:8px;" onclick="cmpOpenFromShareCalc()">Compare with previous period</button>
+      <button class="btn btn-sm" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);padding:12px 18px;margin-left:8px;" onclick="lockOpenFromShareCalc()">Lock this period (after paying)</button>
+      <div style="margin-top:12px;"><button class="btn btn-primary btn-sm" style="padding:12px 18px;margin-bottom:6px;" onclick="exportAllSharePDF()">Export all shareholders (PDF)</button>
+  <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);padding:12px 18px;margin-left:8px;margin-bottom:6px;" onclick="exportShareTXT()">Export TXT (for ledger)</button><button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.45);padding:12px 18px;margin-left:8px;" onclick="copyShareText()">Copy as text</button></div><div style="font-size:11px;color:var(--muted);margin-top:8px;">Full day-wise breakdown + category expenses, explained plainly — so every rupee is accounted for.</div>
     </div>
 
     <div class="card">
@@ -1091,7 +1339,7 @@
 
     <!-- ===== EXPENSE BREAKDOWN BY CATEGORY (selected period) ===== -->
     <div class="card" style="border-color:rgba(248,113,113,0.3);">
-      <div class="card-title">📊 Expense Breakdown by Category</div>
+      <div class="card-title">Expense Breakdown by Category</div>
       <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
         Where the money went in the selected period — Petrol, Ice, Waqti, Nashta, Lunch, Dinner, etc.
       </div>
@@ -1131,7 +1379,7 @@
     <div class="card" style="border-color:rgba(46,204,113,0.35);box-shadow:0 0 20px rgba(46,204,113,0.08);">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
         <div>
-          <div class="card-title" style="margin-bottom:4px;">💳 Final Payment — Net Payable</div>
+          <div class="card-title" style="margin-bottom:4px;">Final Payment — Net Payable</div>
           <div style="font-size:12px;color:var(--muted);">Share Earned − Advances Taken = Net Payable</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -1139,8 +1387,8 @@
             <label style="font-size:12px;white-space:nowrap;margin:0;">Advances up to:</label>
             <input type="date" id="fp-settle-date" style="padding:6px 10px;font-size:13px;width:160px;">
           </div>
-          <button class="btn btn-primary btn-sm" onclick="calculateFinalPayment()">⚡ CALCULATE PAYMENT</button>
-          <button id="fp-export-btn" class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);display:none" onclick="exportFinalPaymentPDF()">⬇ EXPORT PDF</button>
+          <button class="btn btn-primary btn-sm" onclick="calculateFinalPayment()">Calculate payment</button>
+          <button id="fp-export-btn" class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);display:none" onclick="exportFinalPaymentPDF()">Export PDF</button>
         </div>
       </div>
 
@@ -1171,16 +1419,16 @@
     <!-- GROUP SETTLEMENT PANEL -->
     <div class="card" style="border-color:rgba(255,159,67,0.35);">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <div class="card-title" style="margin-bottom:0;">👥 Group Settlement — Select Shareholders</div>
+        <div class="card-title" style="margin-bottom:0;">Group Settlement — Select Shareholders</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:var(--gold-light);border:1px solid rgba(255,159,67,0.4)" onclick="groupSelectOwner()" title="Select all owner shares">⚓ OWNER GROUP</button>
-          <button class="btn btn-sm" style="background:rgba(26,122,74,0.2);color:#52d48a;border:1px solid rgba(26,122,74,0.4)" onclick="groupSelectAll()">✓ ALL</button>
-          <button class="btn btn-sm btn-danger" onclick="groupClearAll()">✕ CLEAR</button>
-          <button class="btn btn-primary btn-sm" onclick="calculateGroup()">⚡ CALCULATE GROUP</button>
+          <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:var(--gold-light);border:1px solid rgba(255,159,67,0.4)" onclick="groupSelectOwner()" title="Select all owner shares">Owner group</button>
+          <button class="btn btn-sm" style="background:rgba(26,122,74,0.2);color:#52d48a;border:1px solid rgba(26,122,74,0.4)" onclick="groupSelectAll()">All</button>
+          <button class="btn btn-sm btn-danger" onclick="groupClearAll()">Clear</button>
+          <button class="btn btn-primary btn-sm" onclick="calculateGroup()">Calculate group</button>
         </div>
       </div>
       <div style="background:rgba(255,159,67,0.06);border:1px solid rgba(255,159,67,0.15);border-radius:6px;padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--muted);">
-        💡 Click <strong style="color:var(--gold-light);">⚓ OWNER GROUP</strong> to pre-select all owner shares — then freely <strong style="color:var(--text);">tick or untick</strong> any checkbox to customise before calculating.
+        💡 Click <strong style="color:var(--gold-light);">Owner group</strong> to pre-select all owner shares — then freely <strong style="color:var(--text);">tick or untick</strong> any checkbox to customise before calculating.
       </div>
       <div id="group-checkbox-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:16px;"></div>
 
@@ -1199,7 +1447,7 @@
             <tbody id="group-tbody"></tbody>
           </table>
         </div>
-        <button class="btn btn-primary" onclick="exportGroupPDF()">⬇ EXPORT GROUP PDF</button>
+        <button class="btn btn-primary" onclick="exportGroupPDF()">Export group PDF</button>
       </div>
     </div>
 
@@ -1211,10 +1459,10 @@
           <div style="font-size:13px; color:var(--muted); margin-top:4px;" id="ind-period"></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-wa btn-sm" onclick="slipTripWise()">💬 WHATSAPP SLIP</button>
-          <button class="btn btn-primary btn-sm" onclick="exportToPDF()">⬇ EXPORT PDF</button>
-          <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportToCSV()">⬇ EXPORT CSV (Excel)</button>
-          <button class="btn btn-danger btn-sm" onclick="closeIndividual()">✕ CLOSE</button>
+          <button class="btn btn-wa btn-sm" onclick="slipTripWise()">WhatsApp slip</button>
+          <button class="btn btn-primary btn-sm" onclick="exportToPDF()">Export PDF</button>
+          <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportToCSV()">Export CSV (Excel)</button>
+          <button class="btn btn-danger btn-sm" onclick="closeIndividual()">Close</button>
         </div>
       </div>
 
@@ -1222,7 +1470,7 @@
       <div class="stats-grid" id="ind-stats" style="margin-bottom:20px;"></div>
 
       <!-- Per Date Share Table -->
-      <div class="card-title" style="margin-bottom:10px;">📅 Date-wise Share Earned</div>
+      <div class="card-title" style="margin-bottom:10px;">Date-wise Share Earned</div>
       <div class="table-wrap" style="margin-bottom:20px;">
         <table>
           <thead>
@@ -1246,7 +1494,7 @@
 
 <!-- ===== PAGE 4: ADVANCES & PAYMENTS ===== -->
 <div class="page" id="page4">
-  <div class="page-title">💰 Advances & Payments</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14" r="1.3" fill="currentColor" stroke="none"/></svg>Advances & Payments</div>
 
   <div class="card">
     <div class="card-title">Record Payment / Advance</div>
@@ -1270,7 +1518,7 @@
         <input type="text" id="p4-notes" placeholder="Reason...">
       </div>
     </div>
-    <button class="btn btn-primary" onclick="addPayment()">+ ADD PAYMENT</button>
+    <button class="btn btn-primary" onclick="addPayment()">+ Add payment</button>
   </div>
 
   <div class="card">
@@ -1290,7 +1538,7 @@
 
   <!-- ADVANCE STATEMENT SECTION -->
   <div class="card" style="border-color:rgba(255,159,67,0.3);">
-    <div class="card-title">📋 Advance Statement by Date Range</div>
+    <div class="card-title">Advance Statement by Date Range</div>
     <div class="form-row" style="align-items:flex-end;gap:12px;flex-wrap:wrap;">
       <div class="form-group">
         <label>Shareholder</label>
@@ -1307,8 +1555,8 @@
         <input type="date" id="adv-stmt-to">
       </div>
       <div class="form-group" style="justify-content:flex-end;">
-        <button class="btn btn-primary" onclick="generateAdvStmt()">🔍 GENERATE STATEMENT</button>
-        <button class="btn btn-sm" style="background:rgba(255,159,67,0.18);color:var(--gold-light);border:1px solid rgba(255,159,67,0.45);padding:12px 16px;" onclick="exportAllAdvStmtPDF()" title="One PDF, one page per shareholder, for the From/To dates above">📑 ALL SHAREHOLDERS (PDF)</button>
+        <button class="btn btn-primary" onclick="generateAdvStmt()">Generate statement</button>
+        <button class="btn btn-sm" style="background:rgba(255,159,67,0.18);color:var(--gold-light);border:1px solid rgba(255,159,67,0.45);padding:12px 16px;" onclick="exportAllAdvStmtPDF()" title="One PDF, one page per shareholder, for the From/To dates above">All shareholders (PDF)</button>
       </div>
     </div>
 
@@ -1332,10 +1580,10 @@
       </div>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
-        <button class="btn btn-primary" onclick="exportAdvStmtPDF()">⬇ EXPORT PDF</button>
-        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportAdvStmtCSV()">⬇ EXPORT CSV (Excel)</button>
-        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportAdvStmtTXT()">📝 EXPORT TXT</button>
-        <button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.45);" onclick="copyAdvStmtText()">📋 COPY AS TEXT</button>
+        <button class="btn btn-primary" onclick="exportAdvStmtPDF()">Export PDF</button>
+        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportAdvStmtCSV()">Export CSV (Excel)</button>
+        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportAdvStmtTXT()">Export TXT</button>
+        <button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.45);" onclick="copyAdvStmtText()">Copy as text</button>
       </div>
     </div>
   </div>
@@ -1369,7 +1617,7 @@
 <!-- EDIT MODAL: Daily Record (multi-item) -->
 <div class="modal-overlay" id="modal-daily">
   <div class="modal" style="max-width:600px;max-height:90vh;overflow-y:auto;">
-    <div class="modal-title">✎ EDIT DAILY RECORD</div>
+    <div class="modal-title">Edit daily record</div>
     <input type="hidden" id="edit-daily-id">
     <div class="form-group" style="margin-bottom:16px">
       <label>Date</label>
@@ -1385,8 +1633,8 @@
 
     <div style="margin-bottom:16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:1.5px;color:#2ecc71;">SALES ITEMS</span>
-        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#2ecc71;border:1px solid rgba(26,122,74,0.5)" onclick="addEditSaleRow()">+ ADD</button>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:1.5px;color:#2ecc71;">Sales items</span>
+        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#2ecc71;border:1px solid rgba(26,122,74,0.5)" onclick="addEditSaleRow()">+ Add</button>
       </div>
       <div class="row-headers" style="display:grid;grid-template-columns:1.2fr 1fr 1.1fr 65px 80px 90px auto;gap:5px;margin-bottom:4px;padding:0 2px;">
         <span style="font-size:10px;color:var(--muted);">FISH NAME</span>
@@ -1402,8 +1650,8 @@
 
     <div style="margin-bottom:16px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:1.5px;color:#e74c3c;">EXPENSE ITEMS</span>
-        <button class="btn btn-sm" style="background:rgba(192,57,43,0.25);color:#e74c3c;border:1px solid rgba(192,57,43,0.5)" onclick="addEditExpenseRow()">+ ADD</button>
+        <span style="font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:1.5px;color:#e74c3c;">Expense items</span>
+        <button class="btn btn-sm" style="background:rgba(192,57,43,0.25);color:#e74c3c;border:1px solid rgba(192,57,43,0.5)" onclick="addEditExpenseRow()">+ Add</button>
       </div>
       <div class="row-headers" style="display:grid;grid-template-columns:120px 1fr 1fr 110px auto;gap:5px;margin-bottom:4px;padding:0 2px;">
         <span style="font-size:10px;color:var(--muted);">CATEGORY</span>
@@ -1416,8 +1664,8 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-daily')">CANCEL</button>
-      <button class="btn btn-primary" onclick="saveEditDaily()">✓ SAVE CHANGES</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-daily')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditDaily()">Save changes</button>
     </div>
   </div>
 </div>
@@ -1425,7 +1673,7 @@
 <!-- EDIT MODAL: Payment -->
 <!-- ===== PAGE 9: MANAGE LISTS ===== -->
 <div class="page" id="page9">
-  <div class="page-title">⚙ Manage Lists</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Manage Lists</div>
 
   <div class="card">
     <div id="mg-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
@@ -1456,7 +1704,7 @@
 <!-- MANAGE: EDIT POPUP -->
 <div class="modal-overlay" id="modal-mg-edit" onclick="if(event.target===this)closeModal('modal-mg-edit')">
   <div class="modal">
-    <div class="modal-title" id="mg-edit-title">✎ Edit</div>
+    <div class="modal-title" id="mg-edit-title">Edit</div>
     <div class="form-group" style="margin-bottom:14px">
       <label>Name</label>
       <input type="text" id="mg-e-name" maxlength="40">
@@ -1478,15 +1726,15 @@
       </select>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-mg-edit')">CANCEL</button>
-      <button class="btn btn-primary" onclick="mgSaveEdit()">✓ SAVE</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-mg-edit')">Cancel</button>
+      <button class="btn btn-primary" onclick="mgSaveEdit()">Save</button>
     </div>
   </div>
 </div>
 
 <!-- ===== PAGE 10: DATA HEALTH CHECK ===== -->
 <div class="page" id="page10">
-  <div class="page-title">🩺 Data Health Check</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h4l2-5 4 10 2-5h4"/></svg>Data Health Check</div>
   <div class="card">
     <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:14px;">
       Looks through your records for mistakes that would give wrong shares or wrong ledgers — especially useful when entries arrive automatically.
@@ -1495,7 +1743,7 @@
     <div class="form-row" style="align-items:flex-end;">
       <div class="form-group"><label>From</label><input type="date" id="hc-from"></div>
       <div class="form-group"><label>To</label><input type="date" id="hc-to"></div>
-      <div class="form-group" style="justify-content:flex-end;"><button class="btn btn-primary" onclick="hcRun()">🩺 RUN CHECK</button></div>
+      <div class="form-group" style="justify-content:flex-end;"><button class="btn btn-primary" onclick="hcRun()">Run check</button></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
       <button class="btn btn-sm hc-btn" onclick="hcQuick(7)">Last 7 days</button>
@@ -1509,7 +1757,7 @@
 
 <!-- ===== PAGE 11: COMPARE TWO PERIODS ===== -->
 <div class="page" id="page11">
-  <div class="page-title">📈 Compare Two Periods</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16V9M11 16V5M15 16v-5M19 16V7"/></svg>Compare Two Periods</div>
   <div class="card">
     <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:14px;">
       Put two periods side by side to see <strong style="color:var(--text);">why one share was higher or lower</strong>.
@@ -1528,7 +1776,7 @@
       <div class="form-group"><label>Saved period</label><select id="cmp-saved-b" onchange="cmpPickSaved('b')" style="padding:10px 12px;background:rgba(13,17,23,0.8);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;width:100%;"></select></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="cmpRun()">📈 COMPARE</button>
+      <button class="btn btn-primary" onclick="cmpRun()">Compare</button>
       <button class="btn btn-sm hc-btn" onclick="cmpQuick()">Last 21 days vs the 21 days before</button>
     </div>
   </div>
@@ -1537,7 +1785,7 @@
 
 <!-- ===== PAGE 12: LOCKED PERIODS ===== -->
 <div class="page" id="page12">
-  <div class="page-title">🔒 Locked Periods</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Locked Periods</div>
   <div class="card">
     <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:14px;">
       After you have <strong style="color:var(--text);">paid</strong> a period, lock it. Nothing dated inside it can then be added, changed or deleted by accident.
@@ -1551,14 +1799,14 @@
       <div class="form-group"><label>Note (optional)</label><input type="text" id="lk-note" maxlength="80" placeholder="e.g. Paid in cash 24-08"></div>
     </div>
     <div id="lk-preview" style="font-size:12px;color:var(--gold-light);margin:10px 0;min-height:16px;"></div>
-    <button class="btn btn-primary" onclick="lockCreate()">🔒 LOCK THIS PERIOD</button>
+    <button class="btn btn-primary" onclick="lockCreate()">Lock this period</button>
   </div>
   <div class="card"><div class="card-title">Locked periods</div><div id="lk-list"></div></div>
 </div>
 
 <!-- ===== PAGE 13: MAINTENANCE TRACK ===== -->
 <div class="page" id="page13">
-  <div class="page-title">🛠 Maintenance Track</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7.500l-3.200 3.200-3.500-3.500L16.500 4a5 5 0 0 0-6.300 6.300L4 16.500 7.500 20l6.200-6.200A5 5 0 0 0 20 7.500z"/></svg>Maintenance Track</div>
 
   <div class="card">
     <div class="card-title" id="mt-form-title">Add maintenance entry</div>
@@ -1578,14 +1826,14 @@
       <div class="form-group"><label>Notes</label><input type="text" id="mt-notes" maxlength="200" placeholder="What was done"></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-      <button class="btn btn-primary" id="mt-save-btn" onclick="mtSave()">+ ADD ENTRY</button>
-      <button class="btn btn-sm hc-btn" id="mt-cancel-btn" style="display:none;" onclick="mtResetForm()">CANCEL</button>
+      <button class="btn btn-primary" id="mt-save-btn" onclick="mtSave()">+ Add entry</button>
+      <button class="btn btn-sm hc-btn" id="mt-cancel-btn" style="display:none;" onclick="mtResetForm()">Cancel</button>
     </div>
   </div>
 
   <div class="stats-grid" id="mt-stats" style="margin-bottom:16px;"></div>
 
-  <div class="card"><div class="card-title">⏰ Service due soon &amp; overdue</div><div id="mt-due"></div></div>
+  <div class="card"><div class="card-title">Service due soon &amp; overdue</div><div id="mt-due"></div></div>
 
   <div class="card">
     <div class="card-title">Filters</div>
@@ -1597,8 +1845,8 @@
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
       <button class="btn btn-sm hc-btn" onclick="mtClearFilters()">Clear filters</button>
-      <button class="btn btn-primary btn-sm" onclick="mtExportPDF()">⬇ EXPORT PDF</button>
-      <button class="btn btn-sm hc-btn" onclick="mtExportCSV()">⬇ EXPORT CSV</button>
+      <button class="btn btn-primary btn-sm" onclick="mtExportPDF()">Export PDF</button>
+      <button class="btn btn-sm hc-btn" onclick="mtExportCSV()">Export CSV</button>
     </div>
   </div>
 
@@ -1616,20 +1864,20 @@
 <!-- WHATSAPP SLIP PREVIEW -->
 <div class="modal-overlay" id="modal-slip" onclick="if(event.target===this)closeModal('modal-slip')">
   <div class="modal">
-    <div class="modal-title" id="slip-title">💬 WhatsApp Slip</div>
+    <div class="modal-title" id="slip-title">WhatsApp Slip</div>
     <div id="slip-to" style="font-size:11px;color:var(--muted);margin-bottom:8px;"></div>
     <pre id="slip-preview" style="white-space:pre-wrap;word-break:break-word;background:rgba(13,17,23,0.8);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.6;max-height:50vh;overflow-y:auto;color:var(--text);margin-bottom:14px;"></pre>
     <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-slip')">CLOSE</button>
-      <button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="copySlip()">📋 COPY</button>
-      <button class="btn btn-wa" onclick="sendSlipWhatsApp()">💬 SEND ON WHATSAPP</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-slip')">Close</button>
+      <button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="copySlip()">Copy</button>
+      <button class="btn btn-wa" onclick="sendSlipWhatsApp()">Send on WhatsApp</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay" id="modal-payment">
   <div class="modal">
-    <div class="modal-title">✎ EDIT PAYMENT RECORD</div>
+    <div class="modal-title">Edit payment record</div>
     <input type="hidden" id="edit-pay-id">
     <div class="form-group" style="margin-bottom:14px">
       <label>Shareholder</label>
@@ -1656,15 +1904,15 @@
       <input type="text" id="edit-pay-notes" placeholder="Reason...">
     </div>
     <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-payment')">CANCEL</button>
-      <button class="btn btn-primary" onclick="saveEditPayment()">✓ SAVE CHANGES</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-payment')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditPayment()">Save changes</button>
     </div>
   </div>
 </div>
 
 <!-- ===== PAGE 5: FISH SALES & SUPPLIERS ===== -->
 <div class="page" id="page5">
-  <div class="page-title">🐟 Fish Sales & Supplier Ledger</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c3-4 8-6 13-4 2 .8 4 2.4 5 4-1 1.6-3 3.2-5 4-5 2-10 0-13-4Z"/><path d="M17 9.5v5M6.5 10.5l-2-2.5M6.5 13.5l-2 2.5"/></svg>Fish Sales & Supplier Ledger</div>
 
   <!-- RECORD SALE -->
   <div class="card">
@@ -1710,7 +1958,7 @@
         <input type="text" id="fs-notes" placeholder="Optional...">
       </div>
     </div>
-    <button class="btn btn-primary" onclick="addFishSale()">+ ADD SALE</button>
+    <button class="btn btn-primary" onclick="addFishSale()">+ Add sale</button>
   </div>
 
   <!-- RECORD PAYMENT RECEIVED -->
@@ -1747,13 +1995,13 @@
         <input type="text" id="fp2-notes" placeholder="Optional...">
       </div>
     </div>
-    <button class="btn btn-primary" style="background:rgba(26,122,74,0.3);border-color:rgba(26,122,74,0.6);" onclick="addSupplierPayment()">+ RECORD PAYMENT RECEIVED</button>
+    <button class="btn btn-primary" style="background:rgba(26,122,74,0.3);border-color:rgba(26,122,74,0.6);" onclick="addSupplierPayment()">+ Record payment received</button>
   </div>
 
   <!-- ALL PAYMENTS RECEIVED LOG -->
   <div class="card">
     <div class="section-header">
-      <div class="card-title" style="margin-bottom:0">💰 All Payments Received</div>
+      <div class="card-title" style="margin-bottom:0">All Payments Received</div>
       <select id="fs-pay-filter" onchange="renderSupplierPayTable()" style="width:180px;padding:8px 12px;font-size:14px;">
         <option value="">All Suppliers</option>
         <option>Local</option>
@@ -1793,7 +2041,7 @@
 
   <!-- SUPPLIER LEDGER BY DATE RANGE -->
   <div class="card" style="border-color:rgba(255,159,67,0.3);">
-    <div class="card-title">📋 Supplier Ledger — Date Range Statement</div>
+    <div class="card-title">Supplier Ledger — Date Range Statement</div>
     <div class="form-row" style="align-items:flex-end;gap:12px;flex-wrap:wrap;">
       <div class="form-group">
         <label>Supplier</label>
@@ -1821,7 +2069,7 @@
         <input type="date" id="fs-ledger-to">
       </div>
       <div class="form-group" style="justify-content:flex-end;">
-        <button class="btn btn-primary" onclick="generateSupplierLedger()">🔍 GENERATE LEDGER</button>
+        <button class="btn btn-primary" onclick="generateSupplierLedger()">Generate ledger</button>
       </div>
     </div>
 
@@ -1829,7 +2077,7 @@
       <div id="fs-ledger-stats" class="stats-grid" style="margin-bottom:16px;"></div>
 
       <!-- Sales table -->
-      <div class="card-title" style="margin-bottom:8px;font-size:13px;">🐟 Fish Sales</div>
+      <div class="card-title" style="margin-bottom:8px;font-size:13px;">Fish Sales</div>
       <div class="table-wrap" style="margin-bottom:16px;">
         <table>
           <thead>
@@ -1849,7 +2097,7 @@
       </div>
 
       <!-- Payments table -->
-      <div class="card-title" style="margin-bottom:8px;font-size:13px;">💰 Payments Received</div>
+      <div class="card-title" style="margin-bottom:8px;font-size:13px;">Payments Received</div>
       <div class="table-wrap" style="margin-bottom:16px;">
         <table>
           <thead>
@@ -1866,9 +2114,9 @@
       </div>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="exportSupplierLedgerPDF()">⬇ EXPORT PDF</button>
-        <button class="btn btn-wa" onclick="slipSupplierLedger()">💬 WHATSAPP SLIP</button>
-        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportSupplierLedgerCSV()">⬇ EXPORT CSV (Excel)</button>
+        <button class="btn btn-primary" onclick="exportSupplierLedgerPDF()">Export PDF</button>
+        <button class="btn btn-wa" onclick="slipSupplierLedger()">WhatsApp slip</button>
+        <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="exportSupplierLedgerCSV()">Export CSV (Excel)</button>
       </div>
     </div>
   </div>
@@ -1916,7 +2164,7 @@
 <!-- ===== EDIT SUPPLIER PAYMENT MODAL ===== -->
 <div id="modal-sp-edit" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-sp-edit')">
   <div class="modal-box">
-    <div class="modal-title">✎ Edit Payment Received</div>
+    <div class="modal-title">Edit Payment Received</div>
     <input type="hidden" id="esp-id">
     <div class="form-group" style="margin-bottom:14px">
       <label>Supplier</label>
@@ -1942,22 +2190,22 @@
       <input type="text" id="esp-notes" placeholder="Optional...">
     </div>
     <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-sp-edit')">CANCEL</button>
-      <button class="btn btn-primary" onclick="saveEditSupplierPay()">✓ SAVE CHANGES</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-sp-edit')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditSupplierPay()">Save changes</button>
     </div>
   </div>
 </div>
 
 <!-- ===== PAGE 7: TRACTOR TRIPS ===== -->
 <div class="page" id="page7">
-  <div class="page-title">🚜 Tractor Trip Tracker</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="11" height="8"/><path d="M13 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg>Tractor Trip Tracker</div>
 
   <!-- SUMMARY CARDS -->
   <div class="stats-grid" id="tt-summary-cards" style="margin-bottom:0;"></div>
 
   <!-- RECORD TRIP -->
   <div class="card" style="margin-top:16px;">
-    <div class="card-title">🚜 Record Tractor Trip</div>
+    <div class="card-title">Record Tractor Trip</div>
     <div class="form-row">
       <div class="form-group">
         <label>Date</label>
@@ -1990,12 +2238,12 @@
         <input type="text" id="tt-notes" placeholder="e.g. Sea rough, extra trip...">
       </div>
     </div>
-    <button class="btn btn-primary" onclick="addTractorTrip()">+ RECORD TRIP</button>
+    <button class="btn btn-primary" onclick="addTractorTrip()">+ Record trip</button>
   </div>
 
   <!-- RECORD PAYMENT -->
   <div class="card" style="border-color:rgba(26,122,74,0.3);">
-    <div class="card-title">💰 Record Payment to Provider</div>
+    <div class="card-title">Record Payment to Provider</div>
     <div class="form-row">
       <div class="form-group">
         <label>Provider</label>
@@ -2018,12 +2266,12 @@
         <input type="text" id="tt-pay-notes" placeholder="e.g. Week 1 payment...">
       </div>
     </div>
-    <button class="btn btn-primary" style="background:rgba(26,122,74,0.3);border-color:rgba(26,122,74,0.5);" onclick="addTractorPayment()">+ RECORD PAYMENT</button>
+    <button class="btn btn-primary" style="background:rgba(26,122,74,0.3);border-color:rgba(26,122,74,0.5);" onclick="addTractorPayment()">+ Record payment</button>
   </div>
 
   <!-- DATE RANGE LEDGER -->
   <div class="card" style="border-color:rgba(255,159,67,0.3);">
-    <div class="card-title">📋 Trip Statement — Date Range</div>
+    <div class="card-title">Trip Statement — Date Range</div>
     <div class="form-row" style="align-items:flex-end;flex-wrap:wrap;gap:12px;">
       <div class="form-group">
         <label>Provider</label>
@@ -2043,7 +2291,7 @@
         <input type="date" id="tt-to">
       </div>
       <div class="form-group" style="justify-content:flex-end;">
-        <button class="btn btn-primary" onclick="generateTractorStatement()">🔍 GENERATE</button>
+        <button class="btn btn-primary" onclick="generateTractorStatement()">Generate</button>
       </div>
     </div>
     <div id="tt-statement-results" style="display:none;margin-top:16px;">
@@ -2062,7 +2310,7 @@
           <tbody id="tt-stmt-tbody"></tbody>
         </table>
       </div>
-      <button class="btn btn-primary" onclick="exportTractorPDF()">⬇ EXPORT PDF</button>
+      <button class="btn btn-primary" onclick="exportTractorPDF()">Export PDF</button>
     </div>
   </div>
 
@@ -2095,7 +2343,7 @@
 
   <!-- PAYMENTS LOG -->
   <div class="card">
-    <div class="card-title">💰 Payments Made to Providers</div>
+    <div class="card-title">Payments Made to Providers</div>
     <div class="table-wrap">
       <table>
         <thead>
@@ -2115,7 +2363,7 @@
 
 <!-- ===== PAGE 8: AUCTION AGENT COMMISSION ===== -->
 <div class="page" id="page8">
-  <div class="page-title">🎯 Auction Agent Commission</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>Auction Agent Commission</div>
 
   <div class="card" style="border-color:rgba(30,107,138,0.35);">
     <div style="font-size:12px;color:var(--muted);line-height:1.7;">
@@ -2129,7 +2377,7 @@
 
   <!-- RECORD PAYMENT -->
   <div class="card" style="margin-top:16px;border-color:rgba(26,122,74,0.3);">
-    <div class="card-title">💰 Record Commission Payment to Agent</div>
+    <div class="card-title">Record Commission Payment to Agent</div>
     <div class="form-row">
       <div class="form-group">
         <label>Agent</label>
@@ -2150,12 +2398,12 @@
         <input type="text" id="ag-pay-notes" placeholder="e.g. Weekly settlement...">
       </div>
     </div>
-    <button class="btn btn-primary" style="background:rgba(26,122,74,0.3);border-color:rgba(26,122,74,0.5);" onclick="addAgentPayment()">+ RECORD PAYMENT</button>
+    <button class="btn btn-primary" style="background:rgba(26,122,74,0.3);border-color:rgba(26,122,74,0.5);" onclick="addAgentPayment()">+ Record payment</button>
   </div>
 
   <!-- STATEMENT -->
   <div class="card" style="border-color:rgba(255,159,67,0.3);">
-    <div class="card-title">📋 Agent Statement — Date Range</div>
+    <div class="card-title">Agent Statement — Date Range</div>
     <div class="form-row" style="align-items:flex-end;flex-wrap:wrap;gap:12px;">
       <div class="form-group">
         <label>Agent</label>
@@ -2166,7 +2414,7 @@
       <div class="form-group"><label>From Date</label><input type="date" id="ag-from"></div>
       <div class="form-group"><label>To Date</label><input type="date" id="ag-to"></div>
       <div class="form-group" style="justify-content:flex-end;">
-        <button class="btn btn-primary" onclick="generateAgentStatement()">🔍 GENERATE</button>
+        <button class="btn btn-primary" onclick="generateAgentStatement()">Generate</button>
       </div>
     </div>
     <div id="ag-stmt-results" style="display:none;margin-top:16px;">
@@ -2181,7 +2429,7 @@
           <tbody id="ag-stmt-tbody"></tbody>
         </table>
       </div>
-      <button class="btn btn-primary" onclick="exportAgentPDF()">⬇ EXPORT PDF</button>
+      <button class="btn btn-primary" onclick="exportAgentPDF()">Export PDF</button>
     </div>
   </div>
 
@@ -2208,7 +2456,7 @@
 
   <!-- PAYMENTS LOG -->
   <div class="card">
-    <div class="card-title">💰 Payments Made to Agents</div>
+    <div class="card-title">Payments Made to Agents</div>
     <div class="table-wrap">
       <table>
         <thead><tr>
@@ -2262,12 +2510,12 @@
 
 <!-- ===== PAGE 6: CREDIT TRACKING ===== -->
 <div class="page" id="page6">
-  <div class="page-title">📒 Credit Tracking — Customer Ledger</div>
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2Z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><line x1="9" y1="8" x2="14" y2="8"/></svg>Credit Tracking: Customer Ledger</div>
 
   <!-- CREDIT SUMMARY TABLE -->
   <div class="card">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-      <div class="card-title" style="margin-bottom:0;">📊 Retailer Credit Summary</div>
+      <div class="card-title" style="margin-bottom:0;">Retailer Credit Summary</div>
       <input type="text" id="ct-search" placeholder="🔍 Search retailer..." oninput="renderCreditSummary()"
         style="padding:8px 12px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;width:200px;">
     </div>
@@ -2291,7 +2539,7 @@
 
   <!-- ADD SALE FORM -->
   <div class="card">
-    <div class="card-title">🐟 Record Fish Sale</div>
+    <div class="card-title">Record Fish Sale</div>
     <div class="form-row">
       <div class="form-group">
         <label>Date</label>
@@ -2326,12 +2574,12 @@
         </select>
       </div>
     </div>
-    <button class="btn btn-primary" onclick="addCreditSale()">+ RECORD SALE</button>
+    <button class="btn btn-primary" onclick="addCreditSale()">+ Record sale</button>
   </div>
 
   <!-- RECORD PAYMENT FORM -->
   <div class="card" style="border-color:rgba(26,122,74,0.3);">
-    <div class="card-title">💰 Record Payment Received</div>
+    <div class="card-title">Record Payment Received</div>
     <div class="form-row">
       <div class="form-group">
         <label>Customer Name</label>
@@ -2360,7 +2608,7 @@
         <input type="text" id="ct-pay-notes" placeholder="Optional...">
       </div>
     </div>
-    <button class="btn btn-primary" style="background:rgba(26,122,74,0.3);border-color:rgba(26,122,74,0.6);" onclick="addCreditPayment()">+ RECORD PAYMENT</button>
+    <button class="btn btn-primary" style="background:rgba(26,122,74,0.3);border-color:rgba(26,122,74,0.6);" onclick="addCreditPayment()">+ Record payment</button>
   </div>
 
   <!-- RETAILER LEDGER PANEL -->
@@ -2372,8 +2620,8 @@
           <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="ct-ledger-sub"></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="exportLedgerPDF()">⬇ EXPORT PDF</button>
-          <button class="btn btn-sm btn-danger" onclick="document.getElementById('ct-ledger-panel').style.display='none'">✕ CLOSE</button>
+          <button class="btn btn-primary btn-sm" onclick="exportLedgerPDF()">Export PDF</button>
+          <button class="btn btn-sm btn-danger" onclick="document.getElementById('ct-ledger-panel').style.display='none'">Close</button>
         </div>
       </div>
       <!-- Ledger Stats -->
@@ -3253,8 +3501,8 @@ function crossCheckDate() {
       '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
       '<span style="font-family:\'Space Grotesk\',sans-serif;font-size:13px;color:var(--gold);letter-spacing:0.5px;">⚓ DAILY RECORD — ' + niceDate + '</span>' +
       '<span style="display:flex;gap:8px;">' +
-      '<button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.4);" onclick="viewDailyRecordInLog(' + dr.id + ')">👁 VIEW</button>' +
-      '<button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="editDailyRecord(' + dr.id + ')">✎ EDIT</button>' +
+      '<button class="btn btn-sm" style="background:rgba(126,207,237,0.15);color:#7ecfed;border:1px solid rgba(126,207,237,0.4);" onclick="viewDailyRecordInLog(' + dr.id + ')">View</button>' +
+      '<button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="editDailyRecord(' + dr.id + ')">Edit</button>' +
       '</span>' +
       '</div>' +
       '<div style="display:flex;gap:22px;flex-wrap:wrap;font-size:13px;">' +
@@ -3279,7 +3527,7 @@ function crossCheckDate() {
         '<div style="border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:rgba(255,159,67,0.04);margin-bottom:8px;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
         '<span style="font-family:\'Space Grotesk\',sans-serif;font-size:13px;color:var(--gold);letter-spacing:0.5px;">👥 ATTENDANCE — ' + niceDate + tripLabel + '</span>' +
-        '<button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="goPage(2);loadAttendanceForEdit(\'' + date + '\',\'' + (r.trip||'') + '\')">✎ EDIT</button>' +
+        '<button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="goPage(2);loadAttendanceForEdit(\'' + date + '\',\'' + (r.trip||'') + '\')">Edit</button>' +
         '</div>' +
         '<div style="font-size:13px;margin-bottom:4px;"><span style="color:var(--muted);">Fishing Type:</span> <strong>' + (r.fishingType||'—') + '</strong> &nbsp; <span style="color:var(--muted);">Present:</span> <strong>' + (r.present?r.present.length:0) + '</strong></div>' +
         '<div style="font-size:12px;color:var(--muted);">' + (r.present?r.present.map(n => (r.weights && r.weights[n]) ? n + ' ×' + fmtWt(r.weights[n]) : n).join(', '):'—') + '</div>' +
@@ -3299,7 +3547,7 @@ function crossCheckDate() {
       rows +=
         '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px dashed rgba(255,159,67,0.15);">' +
         '<div style="font-size:13px;"><strong>' + p.member + '</strong> <span style="color:var(--muted);">(' + (p.type||'advance') + ')</span> — <span class="result-positive">' + fmt(p.amount) + '</span>' + (p.notes?' <span style="color:var(--muted);font-style:italic;">— ' + p.notes + '</span>':'') + '</div>' +
-        '<button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="goPage(4);editPayment(' + p.id + ')">✎ EDIT</button>' +
+        '<button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="goPage(4);editPayment(' + p.id + ')">Edit</button>' +
         '</div>';
     });
     payBox.innerHTML =
@@ -3327,6 +3575,7 @@ function viewDailyRecordInLog(id) {
   renderP1Table();
   setTimeout(function() {
     const card = document.getElementById('daily-record-card-' + id);
+    if (card) card.open = true;
     if (!card) return;
     card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     card.style.borderColor = '#7ecfed';
@@ -3459,7 +3708,9 @@ function deleteDailyRecord(id) {
   renderP1Table();
 }
 
+const _recOpen = new Set();     // which daily records are unfolded
 function renderP1Table() {
+  if (typeof renderSea === 'function') renderSea();
   const filter = document.getElementById('p1-filter-month').value;
   let data = dailyRecords;
   if (filter) data = data.filter(r => r.date.startsWith(filter));
@@ -3479,60 +3730,31 @@ function renderP1Table() {
     const saleItems    = r.saleItems    || (totalSales   > 0 ? [{ notes: r.notes || '—', amount: totalSales }]   : []);
     const expenseItems = r.expenseItems || (totalExpense > 0 ? [{ notes: r.notes || '—', amount: totalExpense }] : []);
 
-    const saleRows = saleItems.map(i => {
-      const detail = [
-        i.fishname || i.notes || '—',
-        i.salenotes ? `<span style="color:var(--muted);font-size:11px;font-style:italic;">${i.salenotes}</span>` : '',
-        i.supplier ? `<span style="background:rgba(255,159,67,0.15);color:#ff9f43;padding:1px 6px;border-radius:3px;font-size:11px;">${i.supplier}</span>` : '',
-        i.qty ? `${i.qty}kg` : '',
-        i.rate ? `@₹${i.rate}` : ''
-      ].filter(Boolean).join(' ');
-      return `<tr>
-        <td style="padding:6px 12px;border-bottom:1px dashed rgba(255,159,67,0.06);color:var(--muted);font-size:13px;">${detail}</td>
-        <td style="padding:6px 12px;border-bottom:1px dashed rgba(255,159,67,0.06);color:#2ecc71;font-family:'JetBrains Mono',monospace;font-size:13px;text-align:right">${fmt(i.amount)}</td>
-      </tr>`;
-    }).join('');
+    const line = (name, sub, amt, col) => `<div class="rec-line"><span>${name}${sub ? `<small>${sub}</small>` : ''}</span><span style="color:var(--${col})">${fmt(amt)}</span></div>`;
+    const saleRows = saleItems.map(i => line(i.fishname || i.notes || '—',
+      [i.supplier, i.qty ? i.qty + ' kg' + (i.rate ? ' at ₹' + i.rate : '') : (i.rate ? '₹' + i.rate : ''), i.salenotes].filter(Boolean).join(', '), i.amount, 'sale')).join('');
+    const expRows = expenseItems.map(i => line(i.notes || '—',
+      [(i.expQty && i.expRate) ? i.expQty + ' × ₹' + i.expRate : (i.expQty ? 'Qty ' + i.expQty : ''), i.expSupplier,
+       (i.cat === 'Tractor' && i.tractorProvider) ? i.tractorProvider + (i.tractorTrips ? ', ' + i.tractorTrips + ' trips' : '') : ''].filter(Boolean).join(', '), i.amount, 'cost')).join('');
 
-    const expRows = expenseItems.map(i => {
-      const supTag = i.expSupplier ? '<span style="background:rgba(255,159,67,0.15);color:#ff9f43;padding:1px 6px;border-radius:3px;font-size:11px;margin-left:4px;">' + i.expSupplier + '</span>' : '';
-      const tractorTag = (i.cat === 'Tractor' && i.tractorProvider) ? '<span style="background:rgba(255,159,67,0.15);color:#ff9f43;padding:1px 6px;border-radius:3px;font-size:11px;margin-left:4px;">🚜 ' + i.tractorProvider + (i.tractorTrips ? ' · ' + i.tractorTrips + ' trips' : '') + '</span>' : '';
-      const qtyRateTag = (i.expQty && i.expRate) ? '<span style="font-size:11px;color:#7ecfed;margin-left:4px;">' + i.expQty + ' × ₹' + i.expRate + '</span>' : (i.expQty ? '<span style="font-size:11px;color:#7ecfed;margin-left:4px;">Qty:' + i.expQty + '</span>' : '');
-      return '<tr>' +
-        '<td style="padding:6px 12px;border-bottom:1px dashed rgba(255,159,67,0.06);color:var(--muted);font-size:13px;">' + (i.notes || '—') + qtyRateTag + supTag + tractorTag + '</td>' +
-        '<td style="padding:6px 12px;border-bottom:1px dashed rgba(255,159,67,0.06);color:#e74c3c;font-family:Arial,sans-serif;font-size:13px;text-align:right">' + fmt(i.amount) + '</td>' +
-        '</tr>';
-    }).join('');
-
-    const card = document.createElement('div');
+    const card = document.createElement('details');
     card.id = 'daily-record-card-' + r.id;
-    card.style.cssText = 'background:rgba(13,17,23,0.5);border:1px solid rgba(255,159,67,0.2);border-radius:10px;margin-bottom:14px;overflow:hidden;transition:box-shadow 0.4s, border-color 0.4s;';
+    card.className = 'rec';
+    card.open = _recOpen.has(r.id) || (!container.children.length && !_recOpen.size);
+    card.addEventListener('toggle', () => { if (card.open) _recOpen.add(r.id); else _recOpen.delete(r.id); });
     card.innerHTML = `
-      <!-- Record Header -->
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(255,159,67,0.08);border-bottom:1px solid rgba(255,159,67,0.15);flex-wrap:wrap;gap:8px;">
-        <span style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--gold);letter-spacing:1px;">⚓ ${fmtDate(r.date)}${lockBadge(r.date, 'daily')}</span>
-        <div style="display:flex;gap:20px;font-family:'JetBrains Mono',monospace;font-size:12px;">
-          <span style="color:#2ecc71">Sales: ${fmt(totalSales)}</span>
-          <span style="color:#e74c3c">Exp: ${fmt(totalExpense)}</span>
-          <span style="color:${profit>=0?'#2ecc71':'#e74c3c'}">Profit: ${profit<0?'-':''}${fmt(Math.abs(profit))}</span>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-edit btn-sm" onclick="editDailyRecord(${r.id})">✎ EDIT</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteDailyRecord(${r.id})">✕ DEL</button>
-        </div>
-      </div>
-      <!-- Detail Tables -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;">
-        <div style="border-right:1px solid rgba(255,159,67,0.1);">
-          <div style="padding:8px 12px;font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:1.5px;color:#2ecc71;background:rgba(26,122,74,0.08);">SALES</div>
-          <table style="width:100%;border-collapse:collapse;">${saleRows}
-            <tr><td colspan="2" style="padding:6px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#2ecc71;text-align:right;font-weight:600;border-top:1px solid rgba(26,122,74,0.2);">Total: ${fmt(totalSales)}</td></tr>
-          </table>
-        </div>
-        <div>
-          <div style="padding:8px 12px;font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:1.5px;color:#e74c3c;background:rgba(192,57,43,0.08);">EXPENSES</div>
-          <table style="width:100%;border-collapse:collapse;">${expRows}
-            <tr><td colspan="2" style="padding:6px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#e74c3c;text-align:right;font-weight:600;border-top:1px solid rgba(192,57,43,0.2);">Total: ${fmt(totalExpense)}</td></tr>
-          </table>
+      <summary>
+        <span class="rec-date">${fmtDate(r.date)}<span class="rec-day">${seaDayName(r.date)}</span>${lockBadge(r.date, 'daily')}</span>
+        <span class="rec-profit" style="color:var(--${profit >= 0 ? 'sale' : 'cost'})">${profit < 0 ? '-' : ''}${fmt(Math.abs(profit))}</span>
+        <span class="rec-sub">Sales ${fmt(totalSales)}, expenses ${fmt(totalExpense)}</span>
+        <svg class="rec-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="rec-body">
+        <div class="rec-col"><div class="rec-h"><span>Sales</span><span>${fmt(totalSales)}</span></div>${saleRows}</div>
+        <div class="rec-col"><div class="rec-h"><span>Expenses</span><span>${fmt(totalExpense)}</span></div>${expRows}</div>
+        <div class="rec-act">
+          <button class="btn btn-edit btn-sm" onclick="editDailyRecord(${r.id})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteDailyRecord(${r.id})">Delete</button>
         </div>
       </div>
     `;
@@ -3543,9 +3765,9 @@ function renderP1Table() {
   if (data.length > 0) {
     const netProfit = grandSales - grandExp;
     const bar = document.createElement('div');
-    bar.style.cssText = 'background:rgba(255,159,67,0.1);border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-family:"JetBrains Mono",monospace;font-size:13px;';
+    bar.className = 'rec-total';
     bar.innerHTML = `
-      <span style="color:var(--gold);font-family:'Space Grotesk',sans-serif;letter-spacing:1.5px;font-size:12px;">PERIOD TOTAL</span>
+      <span style="color:var(--gold);font-family:'Space Grotesk',sans-serif;font-size:15px;">Total</span>
       <span style="color:#2ecc71">Sales: ${fmt(grandSales)}</span>
       <span style="color:#e74c3c">Expenses: ${fmt(grandExp)}</span>
       <span style="color:${netProfit>=0?'#2ecc71':'#e74c3c'}">Net Profit: ${netProfit<0?'-':''}${fmt(Math.abs(netProfit))}</span>
@@ -4065,8 +4287,8 @@ function renderP2Table() {
       <td style="font-size:13px;color:var(--muted)">${r.present.map(n => (r.weights && r.weights[n]) ? n + ' ×' + fmtWt(r.weights[n]) : n).join(', ')}</td>
       <td><span class="badge badge-green">${r.present.length}</span></td>
       <td style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-sm" style="background:rgba(30,107,138,0.3);color:#7ecfed;border:1px solid rgba(30,107,138,0.5)" onclick="loadAttendanceForEdit('${r.date}','${r.trip || ''}')">✎ EDIT</button>
-        <button class="btn btn-danger btn-sm" onclick="deleteAttendance('${r.date}','${r.trip || ''}')">✕ DEL</button>
+        <button class="btn btn-sm" style="background:rgba(30,107,138,0.3);color:#7ecfed;border:1px solid rgba(30,107,138,0.5)" onclick="loadAttendanceForEdit('${r.date}','${r.trip || ''}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAttendance('${r.date}','${r.trip || ''}')">Delete</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -4546,7 +4768,7 @@ function calculateShares() {
       <td><strong>${sh}</strong></td>
       <td><span class="badge badge-gold">${s.days}</span></td>
       <td class="result-positive">${fmt(s.total)}</td>
-      <td><button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border)" onclick="showIndividual('${sh}')">🔍 VIEW DETAIL</button></td>
+      <td><button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border)" onclick="showIndividual('${sh}')">View</button></td>
     `;
     stbody.appendChild(tr);
   });
@@ -5192,7 +5414,7 @@ function renderMgForm() {
   if (k === 'crew' || k === 'suppliers') h += '<div class="form-group"><label>WhatsApp Phone (optional)</label><input type="tel" id="mg-phone" placeholder="e.g. 9876543210"></div>';
   if (k === 'crew' && WEIGHTS_ENABLED) h += '<div class="form-group"><label>Share Weight</label><input type="number" id="mg-weight" value="1" step="0.05" min="0.1" max="5"></div>';
   if (k === 'crew') h += '<div class="form-group"><label>Owner Group</label><select id="mg-owner" style="padding:10px 12px;background:rgba(13,17,23,0.8);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;width:100%;"><option value="0">No</option><option value="1">Yes — boat / engine / owner share</option></select></div>';
-  h += '<div class="form-group" style="justify-content:flex-end;"><button class="btn btn-primary" onclick="mgAdd()">+ ADD</button></div>';
+  h += '<div class="form-group" style="justify-content:flex-end;"><button class="btn btn-primary" onclick="mgAdd()">+ Add</button></div>';
   document.getElementById('mg-form').innerHTML = h;
 }
 
@@ -5212,8 +5434,8 @@ function renderMgTable() {
     const status = it.archived
       ? '<span class="badge" style="background:rgba(124,136,152,0.2);color:var(--muted);">⏸ ARCHIVED</span>'
       : '<span class="badge badge-green">● ACTIVE</span>';
-    let actions = '<button class="btn btn-edit btn-sm" onclick="mgOpenEdit(\'' + k + '\',' + idx + ')">✎ EDIT</button> ';
-    if (!it.locked) actions += '<button class="btn btn-sm" style="background:rgba(255,159,67,0.12);color:var(--gold-light);border:1px solid var(--border);" onclick="mgToggleArchive(\'' + k + '\',' + idx + ')">' + (it.archived ? '▶ RESTORE' : '⏸ ARCHIVE') + '</button> ';
+    let actions = '<button class="btn btn-edit btn-sm" onclick="mgOpenEdit(\'' + k + '\',' + idx + ')">Edit</button> ';
+    if (!it.locked) actions += '<button class="btn btn-sm" style="background:rgba(255,159,67,0.12);color:var(--gold-light);border:1px solid var(--border);" onclick="mgToggleArchive(\'' + k + '\',' + idx + ')">' + (it.archived ? 'Restore' : 'Archive') + '</button> ';
     if (!it.locked && used === 0) actions += '<button class="btn btn-danger btn-sm" onclick="mgDelete(\'' + k + '\',' + idx + ')">🗑</button>';
     const tr = document.createElement('tr');
     if (it.archived) tr.style.opacity = '0.6';
@@ -5889,7 +6111,7 @@ function hcRenderBanner(from, to) {
     else if (yel) { cls = 'hc-yellow'; txt = '🟡 The health check found ' + yel + ' thing' + (yel === 1 ? '' : 's') + ' to check in this period.'; }
     else          { cls = 'hc-green';  txt = '🟢 Health check: all clear for this period.'; }
     el.innerHTML = '<div class="hc-status ' + cls + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:0;">' +
-      '<span>' + txt + '</span><button class="btn btn-sm hc-btn" onclick="hcOpenForRange(\'' + from + '\',\'' + to + '\')">🩺 VIEW</button></div>';
+      '<span>' + txt + '</span><button class="btn btn-sm hc-btn" onclick="hcOpenForRange(\'' + from + '\',\'' + to + '\')">View</button></div>';
   } catch (e) { el.innerHTML = ''; }
 }
 setTimeout(hcUpdateBadge, 1200);
@@ -6163,7 +6385,7 @@ function renderCompare() {
   }
   h += '<div class="stats-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px;">' + hdr(A, 1) + hdr(B, 2) + '</div>';
 
-  h += '<div class="card"><div class="card-title">📊 Side by side</div><div class="table-wrap"><table><thead><tr><th>Measure</th><th style="text-align:right">Period 1</th><th style="text-align:right">Period 2</th><th style="text-align:right">Change</th></tr></thead><tbody>' +
+  h += '<div class="card"><div class="card-title">Side by side</div><div class="table-wrap"><table><thead><tr><th>Measure</th><th style="text-align:right">Period 1</th><th style="text-align:right">Period 2</th><th style="text-align:right">Change</th></tr></thead><tbody>' +
     cmpRowHtml('Total sales (catch)', A.sales, B.sales, 'money', true) +
     cmpRowHtml('Total expenses', A.expense, B.expense, 'money', false) +
     cmpRowHtml('Petrol', F.petrolA, F.petrolB, 'money', false) +
@@ -6180,26 +6402,26 @@ function renderCompare() {
     '</tbody></table></div></div>';
 
   const reasons = cmpReasons('en');
-  h += '<div class="card" style="border-color:rgba(255,159,67,0.4);"><div class="card-title">💡 What changed</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.9;">' +
+  h += '<div class="card" style="border-color:rgba(255,159,67,0.4);"><div class="card-title">What changed</div><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.9;">' +
     reasons.map(function(r) { return '<li>' + escHtml(r) + '</li>'; }).join('') + '</ol></div>';
 
   const names = F.catDelta.slice().sort(function(x, y) { return Math.max(y.a, y.b) - Math.max(x.a, x.b); });
-  h += '<div class="card"><div class="card-title">💸 Expenses by category</div><div class="table-wrap"><table><thead><tr><th>Category</th><th style="text-align:right">Period 1</th><th style="text-align:right">Period 2</th><th style="text-align:right">Change</th></tr></thead><tbody>' +
+  h += '<div class="card"><div class="card-title">Expenses by category</div><div class="table-wrap"><table><thead><tr><th>Category</th><th style="text-align:right">Period 1</th><th style="text-align:right">Period 2</th><th style="text-align:right">Change</th></tr></thead><tbody>' +
     (names.length ? names.map(function(c) { return cmpRowHtml(c.name, c.a, c.b, 'money', false); }).join('') : emptyRow(4, 'No expenses recorded')) + '</tbody></table></div></div>';
 
   const fishNames = Object.keys(Object.assign({}, A.fish, B.fish)).sort(function(x, y) {
     return ((B.fish[y] || {}).amount || 0) + ((A.fish[y] || {}).amount || 0) - (((B.fish[x] || {}).amount || 0) + ((A.fish[x] || {}).amount || 0));
   });
-  h += '<div class="card"><div class="card-title">🐟 Sales by fish</div><div class="table-wrap"><table><thead><tr><th>Fish</th><th style="text-align:right">Period 1</th><th style="text-align:right">Period 2</th><th style="text-align:right">Change</th></tr></thead><tbody>' +
+  h += '<div class="card"><div class="card-title">Sales by fish</div><div class="table-wrap"><table><thead><tr><th>Fish</th><th style="text-align:right">Period 1</th><th style="text-align:right">Period 2</th><th style="text-align:right">Change</th></tr></thead><tbody>' +
     (fishNames.length ? fishNames.map(function(n) { return cmpRowHtml(n, (A.fish[n] || {}).amount || 0, (B.fish[n] || {}).amount || 0, 'money', true); }).join('') : emptyRow(4, 'No sales recorded')) + '</tbody></table></div></div>';
 
-  h += '<div class="card"><div class="card-title">📤 Share this with the crew</div>' +
+  h += '<div class="card"><div class="card-title">Share this with the crew</div>' +
     '<div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.7;">A ready message with these numbers and the reasons. Choose a language, then copy it or send it on WhatsApp.</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
     '<button class="btn btn-wa" onclick="cmpSendMessage(\'en\')">💬 English</button>' +
     '<button class="btn btn-wa" onclick="cmpSendMessage(\'hi\')">💬 Hinglish</button>' +
     '<button class="btn btn-wa" onclick="cmpSendMessage(\'ur\')">💬 اردو</button>' +
-    '<button class="btn btn-primary" onclick="cmpExportPDF()">⬇ EXPORT PDF</button></div></div>';
+    '<button class="btn btn-primary" onclick="cmpExportPDF()">Export PDF</button></div></div>';
   box.innerHTML = h;
 }
 
@@ -6488,7 +6710,7 @@ function lockRenderBanner(from, to) {
         ? '🔒 ' + (exact ? 'This period is locked' : 'Part of this range is locked (' + lockLabel(l) + ')') + ' — settled ' + escHtml(l.lockedAtReadable) + '. Records unchanged ✅'
         : '🔴 Locked period ' + escHtml(lockLabel(l)) + ' has CHANGED since it was locked (' + d.changes.length + ' change' + (d.changes.length === 1 ? '' : 's') + '). The figures below may differ from what was paid.';
       return '<div class="hc-status ' + cls + '" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;"><span>' + txt +
-             '</span><button class="btn btn-sm hc-btn" onclick="goPage(12)">🔒 VIEW</button></div>';
+             '</span><button class="btn btn-sm hc-btn" onclick="goPage(12)">View</button></div>';
     }).join('');
   } catch (e) { el.innerHTML = ''; }
 }
@@ -6519,9 +6741,9 @@ function renderLocks() {
         (d.shareDiffs.length ? '<br><br>Shares that would now come out differently:<br>' + d.shareDiffs.slice(0, 12).map(function(x) { return escHtml(x.name) + ': ' + fmt(x.was) + ' → ' + fmt(x.now); }).join('<br>') : '') + '</div>';
     }
     h += '<div class="hc-actions">' +
-      '<button class="btn btn-sm hc-btn" onclick="lockToggle(' + l.id + ')">' + (open ? '▲ HIDE' : '▼ SETTLED FIGURES') + '</button>' +
-      (d.intact ? '' : '<button class="btn btn-sm hc-btn" onclick="lockAccept(' + l.id + ')">↻ ACCEPT CHANGES & LOCK AGAIN</button>') +
-      '<button class="btn btn-sm" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);" onclick="lockUnlock(' + l.id + ')">🔓 UNLOCK</button></div>';
+      '<button class="btn btn-sm hc-btn" onclick="lockToggle(' + l.id + ')">' + (open ? 'Hide' : 'Settled figures') + '</button>' +
+      (d.intact ? '' : '<button class="btn btn-sm hc-btn" onclick="lockAccept(' + l.id + ')">Accept changes & lock again</button>') +
+      '<button class="btn btn-sm" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);" onclick="lockUnlock(' + l.id + ')">Unlock</button></div>';
     if (open) {
       const names = Object.keys(s.shares).sort(function(a, b) { return s.shares[b] - s.shares[a]; });
       h += '<div class="table-wrap" style="margin-top:10px;"><table><thead><tr><th>Person</th><th style="text-align:right">Share</th><th style="text-align:right">Advances</th><th style="text-align:right">Net</th></tr></thead><tbody>' +
@@ -6604,7 +6826,7 @@ function mtResetForm() {
   _mtEditId = null;
   ['mt-asset', 'mt-type', 'mt-cost', 'mt-vendor', 'mt-next', 'mt-notes'].forEach(function(id) { document.getElementById(id).value = ''; });
   document.getElementById('mt-date').value = today();
-  document.getElementById('mt-save-btn').textContent = '+ ADD ENTRY';
+  document.getElementById('mt-save-btn').textContent = '+ Add entry';
   document.getElementById('mt-cancel-btn').style.display = 'none';
   document.getElementById('mt-form-title').textContent = 'Add maintenance entry';
 }
@@ -6640,7 +6862,7 @@ function mtEdit(id) {
   document.getElementById('mt-vendor').value = r.vendor || '';
   document.getElementById('mt-next').value = r.nextDue || '';
   document.getElementById('mt-notes').value = r.notes || '';
-  document.getElementById('mt-save-btn').textContent = '✓ SAVE CHANGES';
+  document.getElementById('mt-save-btn').textContent = 'Save changes';
   document.getElementById('mt-cancel-btn').style.display = '';
   document.getElementById('mt-form-title').textContent = 'Edit maintenance entry';
   window.scrollTo(0, 0);
@@ -6716,7 +6938,7 @@ function renderMaintenance() {
     dh += '<div class="hc-issue ' + (d.overdue ? 'hc-red' : 'hc-yellow') + '"><div class="hc-head"><span class="badge badge-gold">' + escHtml(fmtDate(r.nextDue)) + '</span> <strong>' +
       escHtml(r.asset) + ' — ' + escHtml(r.type) + '</strong></div><div class="hc-detail">' + when + '. Last done ' + escHtml(fmtDate(r.date)) +
       (r.vendor ? ' by ' + escHtml(r.vendor) : '') + (r.cost ? ' (' + fmt(r.cost) + ')' : '') + '.</div>' +
-      '<div class="hc-actions"><button class="btn btn-sm hc-btn" onclick="mtPrefill(' + r.id + ')">➕ LOG IT AS DONE</button></div></div>';
+      '<div class="hc-actions"><button class="btn btn-sm hc-btn" onclick="mtPrefill(' + r.id + ')">Log it as done</button></div></div>';
   });
   document.getElementById('mt-due').innerHTML = dh || emptyPara('Nothing is due in the next ' + MT_DUE_DAYS + ' days');
 
@@ -7023,8 +7245,8 @@ function renderP4Table() {
       <td style="color:var(--muted);font-style:italic">${p.notes || '—'}</td>
       <td style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-wa btn-sm" onclick="slipAdvance(${p.id})">💬</button>
-        <button class="btn btn-edit btn-sm" onclick="editPayment(${p.id})">✎ EDIT</button>
-        <button class="btn btn-danger btn-sm" onclick="deletePayment(${p.id})">✕ DEL</button>
+        <button class="btn btn-edit btn-sm" onclick="editPayment(${p.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePayment(${p.id})">Delete</button>
       </td>
     `;
     tbody.appendChild(tr);
@@ -7908,7 +8130,7 @@ let _pwMode = 'set';            // 'set' = first time (cannot be skipped), 'chan
 function pwEnsureSet() { if (!pwStored()) setTimeout(function() { pwDialogOpen('set'); }, 300); }
 function pwDialogOpen(mode) {
   _pwMode = mode;
-  document.getElementById('pw-dlg-title').textContent = mode === 'set' ? '🔑 SET YOUR NEW PASSWORD' : '🔑 CHANGE PASSWORD';
+  document.getElementById('pw-dlg-title').textContent = mode === 'set' ? 'Set your new password' : 'Change password';
   document.getElementById('pw-dlg-note').textContent = mode === 'set'
     ? 'For safety, choose a new password for this phone. It is saved only as a scrambled code. Do not forget it.'
     : 'Enter your current password, then the new one.';
@@ -8070,7 +8292,7 @@ function faceDialogRefresh() {
   const on = !!faceTemplate();
   document.getElementById('face-dlg-state').textContent = on ? '✓ Face unlock is ON for this device' : 'Face unlock is OFF';
   document.getElementById('face-dlg-state').style.color = on ? '#4ade80' : '#aaa';
-  document.getElementById('face-dlg-setup').textContent = on ? '🔄 RE-REGISTER MY FACE' : '🙂 REGISTER MY FACE';
+  document.getElementById('face-dlg-setup').textContent = on ? 'Re-register my face' : 'Register my face';
   document.getElementById('face-dlg-remove').style.display = on ? 'block' : 'none';
   faceSay('');
 }
@@ -8182,7 +8404,7 @@ function calculateFinalPayment() {
       <td class="adv-pending">${fmt(r.advTotal)}</td>
       <td class="${r.net >= 0 ? 'result-positive' : 'adv-pending'}" style="font-size:15px;font-weight:700;">${r.net < 0 ? '-' : ''}${fmt(Math.abs(r.net))}</td>
       <td>${status}</td>
-      <td><button class="btn btn-wa btn-sm" data-sh="${r.sh}" onclick="slipSettlement(this.dataset.sh)">💬 SLIP</button></td>
+      <td><button class="btn btn-wa btn-sm" data-sh="${r.sh}" onclick="slipSettlement(this.dataset.sh)">Slip</button></td>
     `;
     tbody.appendChild(tr);
   });
@@ -8578,8 +8800,8 @@ function renderSupplierPayTable() {
       '<td class="result-positive" style="text-align:right;font-size:15px;font-weight:700;">' + fmt(p.amount) + '</td>' +
       '<td style="color:var(--muted);font-style:italic;">' + (p.notes||'—') + '</td>' +
       '<td style="display:flex;gap:6px;">' +
-        '<button class="btn btn-edit btn-sm" onclick="editSupplierPay(' + p.id + ')">✎ EDIT</button>' +
-        '<button class="btn btn-danger btn-sm" onclick="deleteSupplierPayment(' + p.id + ')">✕ DEL</button>' +
+        '<button class="btn btn-edit btn-sm" onclick="editSupplierPay(' + p.id + ')">Edit</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteSupplierPayment(' + p.id + ')">Delete</button>' +
       '</td>';
     tbody.appendChild(tr);
   });
@@ -8688,7 +8910,7 @@ function renderSupplierCards() {
         <span style="font-size:10px;font-weight:700;color:${statusColor};letter-spacing:1px;">${statusText}</span>
       </div>
       <div style="margin-top:10px;text-align:center;">
-        <button class="btn btn-wa btn-sm" data-sup="${sup}" onclick="slipSupplier(this.dataset.sup)">💬 SLIP</button>
+        <button class="btn btn-wa btn-sm" data-sup="${sup}" onclick="slipSupplier(this.dataset.sup)">Slip</button>
       </div>
     `;
     container.appendChild(card);
@@ -9152,7 +9374,7 @@ function renderAgentPayTable() {
       '<td><strong style="color:#7ecfed;">' + p.agent + '</strong></td>' +
       '<td class="result-positive" style="text-align:right;font-size:15px;font-weight:700;">' + fmt(p.amount) + '</td>' +
       '<td style="color:var(--muted);font-style:italic;">' + (p.notes||'\u2014') + '</td>' +
-      '<td><button class="btn btn-danger btn-sm" onclick="deleteAgentPay(' + p.id + ')">\u2715 DEL</button></td>';
+      '<td><button class="btn btn-danger btn-sm" onclick="deleteAgentPay(' + p.id + ')">Delete</button></td>';
     tb.appendChild(tr);
   });
 }
@@ -9427,7 +9649,7 @@ function renderTractorTable() {
       '<td style="text-align:center;font-size:18px;font-weight:700;color:var(--gold-light);">' + t.trips + '</td>' +
       '<td class="adv-pending" style="text-align:right;font-size:15px;font-weight:700;">' + fmt(t.amount) + '</td>' +
       '<td style="color:var(--muted);font-style:italic;">' + (t.notes||'—') + '</td>' +
-      '<td><button class="btn btn-danger btn-sm" onclick="deleteTractorTrip(' + t.id + ')">✕ DEL</button></td>';
+      '<td><button class="btn btn-danger btn-sm" onclick="deleteTractorTrip(' + t.id + ')">Delete</button></td>';
     tbody.appendChild(tr);
   });
 }
@@ -9450,7 +9672,7 @@ function renderTractorPayTable() {
       '<td><span style="background:' + provClr + ';color:' + provTxt + ';padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;">' + p.provider + '</span></td>' +
       '<td class="result-positive" style="text-align:right;font-size:15px;font-weight:700;">' + fmt(p.amount) + '</td>' +
       '<td style="color:var(--muted);font-style:italic;">' + (p.notes||'—') + '</td>' +
-      '<td><button class="btn btn-danger btn-sm" onclick="deleteTractorPay(' + p.id + ')">✕ DEL</button></td>';
+      '<td><button class="btn btn-danger btn-sm" onclick="deleteTractorPay(' + p.id + ')">Delete</button></td>';
     tbody.appendChild(tr);
   });
 }
@@ -9713,7 +9935,7 @@ function renderCreditSummary() {
       '<td style="text-align:right;color:#7ecfed;font-weight:700;">' + fmt(totalPaid) + '</td>' +
       '<td style="text-align:right;font-size:15px;font-weight:700;color:' + statusColor + ';">' + (outstanding < 0 ? '-' : '') + fmt(Math.abs(outstanding)) + ' ' + statusBadge + '</td>' +
       '<td style="color:var(--muted);">' + (lastPay ? fmtDate(lastPay) : '—') + '</td>' +
-      '<td><button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="showRetailerLedger(this.dataset.r)" data-r="' + retailer.replace(/"/g, '&quot;') + '">📒 LEDGER</button> <button class="btn btn-wa btn-sm" onclick="slipCredit(this.dataset.r)" data-r="' + retailer.replace(/"/g, '&quot;') + '">💬 SLIP</button></td>';
+      '<td><button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:var(--gold-light);border:1px solid var(--border);" onclick="showRetailerLedger(this.dataset.r)" data-r="' + retailer.replace(/"/g, '&quot;') + '">📒 LEDGER</button> <button class="btn btn-wa btn-sm" onclick="slipCredit(this.dataset.r)" data-r="' + retailer.replace(/"/g, '&quot;') + '">Slip</button></td>';
     tbody.appendChild(tr);
   });
 }
@@ -10298,36 +10520,38 @@ function closeMoreSheet() {
   <div id="more-sheet-panel">
     <div style="text-align:center;margin-bottom:14px;">
       <div style="width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 12px;"></div>
-      <div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--gold);letter-spacing:2px;">MORE PAGES</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--gold);letter-spacing:2px;">More pages</div>
     </div>
+    <div class="more-grid">
     <button class="more-item" data-page="5" onclick="goPage(5)"><span class="more-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 8-6 13-4 2 .8 4 2.4 5 4-1 1.6-3 3.2-5 4-5 2-10 0-13-4Z"/><path d="M17 9.5v5M6.5 10.5l-2-2.5M6.5 13.5l-2 2.5"/></svg></span> Fish Sales &amp; Suppliers</button>
     <button class="more-item" data-page="6" onclick="goPage(6)"><span class="more-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2Z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><line x1="9" y1="8" x2="14" y2="8"/></svg></span> Credit Tracking</button>
     <button class="more-item" data-page="7" onclick="goPage(7)"><span class="more-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="11" height="8"/><path d="M13 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg></span> Tractor Trips</button>
     <button class="more-item" data-page="8" onclick="goPage(8)"><span class="more-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span> Agent Commission</button>
-    <button class="more-item" data-page="9" onclick="goPage(9)"><span class="more-ico">⚙</span> Manage Lists</button>
-    <button class="more-item" data-page="10" onclick="goPage(10)"><span class="more-ico">🩺</span> Data Health Check</button>
-    <button class="more-item" data-page="11" onclick="goPage(11)"><span class="more-ico">📈</span> Compare Two Periods</button>
-    <button class="more-item" data-page="12" onclick="goPage(12)"><span class="more-ico">🔒</span> Locked Periods</button>
-    <button class="more-item" data-page="13" onclick="goPage(13)"><span class="more-ico">🛠</span> Maintenance Track</button>
+    <button class="more-item" data-page="9" onclick="goPage(9)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span> Manage Lists</button>
+    <button class="more-item" data-page="10" onclick="goPage(10)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h4l2-5 4 10 2-5h4"/></svg></span> Data Health Check<span class="more-badge" data-from="health-badge"></span></button>
+    <button class="more-item" data-page="11" onclick="goPage(11)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16V9M11 16V5M15 16v-5M19 16V7"/></svg></span> Compare Two Periods</button>
+    <button class="more-item" data-page="12" onclick="goPage(12)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span> Locked Periods<span class="more-badge" data-from="lock-badge"></span></button>
+    <button class="more-item" data-page="13" onclick="goPage(13)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7.500l-3.200 3.200-3.500-3.500L16.500 4a5 5 0 0 0-6.300 6.300L4 16.500 7.500 20l6.200-6.200A5 5 0 0 0 20 7.500z"/></svg></span> Maintenance Track<span class="more-badge" data-from="mt-badge"></span></button>
+    </div>
 
     <div style="border-top:1px solid var(--border);margin:14px 0 12px;"></div>
-    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:8px;">&#9729; GOOGLE DRIVE &amp; BACKUP</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:8px;">Google Drive and backup</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <button class="btn btn-sm" style="background:rgba(66,133,244,0.2);color:#7eaaff;border:1px solid rgba(66,133,244,0.4);" onclick="closeMoreSheet();gdriveConnect();">&#9729; CONNECT</button>
-      <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="closeMoreSheet();gdriveSave(true);">&#9729; SAVE</button>
-      <button class="btn btn-sm" style="background:rgba(30,107,138,0.25);color:#7ecfed;border:1px solid rgba(30,107,138,0.5);" onclick="closeMoreSheet();gdriveLoad();">&#9729; LOAD</button>
-      <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="closeMoreSheet();toggleCalculator();">&#129518; CALC</button>
-      <button class="btn btn-sm" style="background:rgba(100,100,100,0.2);color:#aaa;border:1px solid rgba(100,100,100,0.3);" onclick="closeMoreSheet();exportData();">&#11015; BACKUP</button>
-      <button class="btn btn-wa btn-sm" onclick="closeMoreSheet();shareBackup();">&#128228; SHARE BACKUP</button>
+      <button class="btn btn-sm" style="background:rgba(66,133,244,0.2);color:#7eaaff;border:1px solid rgba(66,133,244,0.4);" onclick="closeMoreSheet();gdriveConnect();">Connect</button>
+      <button class="btn btn-sm" style="background:rgba(26,122,74,0.25);color:#52d48a;border:1px solid rgba(26,122,74,0.5);" onclick="closeMoreSheet();gdriveSave(true);">Save</button>
+      <button class="btn btn-sm" style="background:rgba(30,107,138,0.25);color:#7ecfed;border:1px solid rgba(30,107,138,0.5);" onclick="closeMoreSheet();gdriveLoad();">Load</button>
+      <button class="btn btn-sm" style="background:rgba(255,159,67,0.2);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="closeMoreSheet();toggleCalculator();">Calculator</button>
+      <button class="btn btn-sm" style="background:rgba(100,100,100,0.2);color:#aaa;border:1px solid rgba(100,100,100,0.3);" onclick="closeMoreSheet();exportData();">Backup</button>
+      <button class="btn btn-wa btn-sm" onclick="closeMoreSheet();shareBackup();">Share backup</button>
       <label class="btn btn-sm" style="background:rgba(100,100,100,0.2);color:#aaa;border:1px solid rgba(100,100,100,0.3);cursor:pointer;margin:0;text-align:center;">
-        &#11014; RESTORE
+        Restore
         <input type="file" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="closeMoreSheet();importData(event)">
       </label>
-      <button id="undo-restore-btn-m" class="btn btn-sm" style="display:none;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);" onclick="closeMoreSheet();undoLastRestore();">&#8617; UNDO RESTORE</button>
+      <button id="undo-restore-btn-m" class="btn btn-sm" style="display:none;background:rgba(251,191,36,0.18);color:#fbbf24;border:1px solid rgba(251,191,36,0.45);" onclick="closeMoreSheet();undoLastRestore();">Undo restore</button>
     </div>
-    <button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);width:100%;margin-top:8px;" onclick="closeMoreSheet();faceDialogOpen();">&#128578; FACE UNLOCK</button>
-    <button class="btn btn-sm" style="background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);width:100%;margin-top:8px;" onclick="closeMoreSheet();logout();">&#128274; LOGOUT</button>
-    <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="closeMoreSheet()">CLOSE</button>
+    <button class="btn btn-sm" style="background:rgba(255,159,67,0.15);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);width:100%;margin-top:8px;" onclick="closeMoreSheet();faceDialogOpen();">Face unlock</button>
+    <button class="btn btn-sm" style="background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);width:100%;margin-top:8px;" onclick="closeMoreSheet();logout();">Logout</button>
+    <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="closeMoreSheet()">Close</button>
   </div>
 </div>
 
@@ -10339,8 +10563,8 @@ function closeMoreSheet() {
     <input id="pw-dlg-new" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password" style="width:100%;padding:12px;margin-bottom:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,159,67,0.3);border-radius:8px;color:#fff;font-size:15px;box-sizing:border-box;">
     <input id="pw-dlg-new2" type="password" placeholder="Repeat new password" autocomplete="new-password" style="width:100%;padding:12px;margin-bottom:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,159,67,0.3);border-radius:8px;color:#fff;font-size:15px;box-sizing:border-box;">
     <div id="pw-dlg-err" style="font-size:12px;min-height:18px;margin-bottom:8px;"></div>
-    <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="pwDialogSave()">SAVE PASSWORD</button>
-    <button id="pw-dlg-cancel" class="btn btn-secondary" style="display:none;width:100%;" onclick="pwDialogClose()">CANCEL</button>
+    <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="pwDialogSave()">Save password</button>
+    <button id="pw-dlg-cancel" class="btn btn-secondary" style="display:none;width:100%;" onclick="pwDialogClose()">Cancel</button>
   </div>
 </div>
 <div id="face-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99998;align-items:center;justify-content:center;padding:16px;">
@@ -10349,10 +10573,10 @@ function closeMoreSheet() {
     <div id="face-dlg-state" style="font-size:12px;margin-bottom:12px;"></div>
     <video id="face-dlg-video" playsinline muted style="display:none;width:170px;height:170px;border-radius:50%;object-fit:cover;transform:scaleX(-1);border:2px solid #ff9f43;margin:0 auto 10px;"></video>
     <div id="face-dlg-status" style="font-size:12px;color:#ddd;min-height:18px;margin-bottom:12px;"></div>
-    <button id="face-dlg-setup" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="faceEnroll()">🙂 REGISTER MY FACE</button>
-    <button id="face-dlg-remove" class="btn btn-sm" style="display:none;width:100%;margin-bottom:8px;background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);" onclick="faceRemove()">TURN OFF FACE UNLOCK</button>
-    <button class="btn btn-sm" style="width:100%;margin-bottom:8px;background:rgba(255,159,67,0.12);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="faceDialogClose();pwDialogOpen('change')">🔑 CHANGE PASSWORD</button>
-    <button class="btn btn-secondary" style="width:100%;" onclick="faceDialogClose()">CLOSE</button>
+    <button id="face-dlg-setup" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="faceEnroll()">Register my face</button>
+    <button id="face-dlg-remove" class="btn btn-sm" style="display:none;width:100%;margin-bottom:8px;background:rgba(192,57,43,0.2);color:#e74c3c;border:1px solid rgba(192,57,43,0.4);" onclick="faceRemove()">Turn off face unlock</button>
+    <button class="btn btn-sm" style="width:100%;margin-bottom:8px;background:rgba(255,159,67,0.12);color:#ff9f43;border:1px solid rgba(255,159,67,0.4);" onclick="faceDialogClose();pwDialogOpen('change')">Change password</button>
+    <button class="btn btn-secondary" style="width:100%;" onclick="faceDialogClose()">Close</button>
     <div style="font-size:10.5px;color:rgba(255,255,255,0.4);margin-top:10px;line-height:1.5;">Your face data stays on this phone only (no photo is saved). Password always works as backup. Register on each device you use.</div>
   </div>
 </div>
@@ -10368,6 +10592,84 @@ function scrollToTop() {
   function update() { btn.classList.toggle('show', (window.pageYOffset || document.documentElement.scrollTop) > 400); }
   window.addEventListener('scroll', update, { passive: true });
   update();
+})();
+</script>
+<script>
+// ===== THE MONTH AT SEA (top of Daily page) — read-only picture of dailyRecords =====
+let _seaMonth = '', _seaDay = 0;
+const SEA_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SEA_DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function seaMoney(n) { return (n < 0 ? '−' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+function seaDayName(iso) { const p = iso.split('-').map(Number); return SEA_DAYS[new Date(p[0], p[1] - 1, p[2]).getDay()] || ''; }
+function seaStep(by) {
+  const p = _seaMonth.split('-').map(Number), d = new Date(p[0], p[1] - 1 + by, 1);
+  _seaMonth = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); _seaDay = 0; renderSea();
+}
+function seaPick(ev) {
+  const box = document.getElementById('sea-chart').getBoundingClientRect(), g = window._seaGeo; if (!g) return;
+  const d = Math.floor((ev.clientX - box.left - g.pad) / g.step) + 1;
+  _seaDay = (d < 1 || d > g.n || d === _seaDay) ? 0 : d; renderSea();
+}
+function renderSea() {
+  const svg = document.getElementById('sea-chart'); if (!svg) return;
+  const now = today(), thisMonth = now.slice(0, 7);
+  if (!_seaMonth) {                                   // open on the latest month that has records
+    const latest = dailyRecords.reduce((m, r) => (r.date && r.date.slice(0, 7) > m && r.date <= now) ? r.date.slice(0, 7) : m, '');
+    if (!latest) _seaMonth = ''; else _seaMonth = latest;
+  }
+  const month = _seaMonth || thisMonth; if (!_seaMonth && dailyRecords.length) _seaMonth = month;
+  const y = +month.slice(0, 4), mo = +month.slice(5, 7), n = new Date(y, mo, 0).getDate();
+  const sales = Array(n + 1).fill(0), exp = Array(n + 1).fill(0), has = Array(n + 1).fill(false);
+  dailyRecords.forEach(r => { if (!r.date || r.date.slice(0, 7) !== month) return; const d = +r.date.slice(8, 10); sales[d] += r.sales || 0; exp[d] += r.expense || 0; has[d] = true; });
+  const S = sales.reduce((a, b) => a + b, 0), E = exp.reduce((a, b) => a + b, 0), fished = has.filter(Boolean).length;
+  document.getElementById('sea-month').textContent = SEA_MONTHS[mo - 1] + ' ' + y;
+  document.getElementById('sea-next').disabled = month >= thisMonth;
+  document.getElementById('sea-sales').textContent = seaMoney(S);
+  document.getElementById('sea-exp').textContent = seaMoney(E);
+  document.getElementById('sea-days').textContent = fished;
+  const big = document.getElementById('sea-big'), note = document.getElementById('sea-note');
+  if (_seaDay) {
+    big.textContent = has[_seaDay] ? seaMoney(sales[_seaDay] - exp[_seaDay]) : 'No trip';
+    note.innerHTML = '<b>' + seaDayName(month + '-' + String(_seaDay).padStart(2, '0')) + ' ' + _seaDay + ' ' + SEA_MONTHS[mo - 1] + '</b>' +
+      (has[_seaDay] ? ', sales ' + seaMoney(sales[_seaDay]) + ', expenses ' + seaMoney(exp[_seaDay]) : ', nothing recorded');
+  } else if (fished) { big.textContent = seaMoney(S - E); note.textContent = (S - E < 0 ? 'Loss' : 'Profit') + ' for the month. Tap a day to see it.'; }
+  else { big.textContent = 'No trips yet'; note.textContent = 'Save a daily record and it will show here.'; }
+
+  const W = svg.clientWidth || 360, H = 190, pad = 14, step = (W - pad * 2) / n, bw = Math.max(4, Math.min(20, step * 0.62));
+  const line = 122, k = Math.min(108 / Math.max(1, ...sales), 44 / Math.max(1, ...exp));
+  window._seaGeo = { pad: pad, step: step, n: n };
+  const cx = d => pad + step * (d - 0.5);
+  let wave = 'M0 ' + line; for (let x = 0; x < W + 40; x += 40) wave += ' q10 -3 20 0 t20 0';
+  let out = '<use href="#fort" x="' + (W * 0.52) + '" y="' + (line - 24) + '" width="' + Math.min(190, W * 0.45) + '" height="26" fill="#0b2a38" opacity=".5"/>';
+  const boat = (month === thisMonth) ? '<use class="bob" href="#boat" x="' + Math.max(2, Math.min(W - 60, cx(+now.slice(8, 10)) - 29)) + '" y="' + (line - 33) + '" width="58" height="40"/>' : '';
+  out += boat + '<path d="' + wave + ' V' + H + ' H0 Z" fill="#0c3444"/>';
+  for (let d = 1; d <= n; d++) {
+    const dim = _seaDay && _seaDay !== d ? ' opacity=".4"' : '', x = cx(d) - bw / 2;
+    if (sales[d] > 0) { const h = Math.max(2, sales[d] * k); out += '<rect x="' + x + '" y="' + (line - h) + '" width="' + bw + '" height="' + h + '" rx="2" fill="var(--sale)"' + dim + '/>'; }
+    if (exp[d] > 0)   { const h = Math.max(2, exp[d] * k);   out += '<rect x="' + x + '" y="' + (line + 1) + '" width="' + bw + '" height="' + h + '" rx="2" fill="var(--cost)"' + dim + '/>'; }
+  }
+  [1, 5, 10, 15, 20, 25, n].forEach(d => { out += '<text x="' + cx(d) + '" y="' + (H - 6) + '" text-anchor="middle">' + d + '</text>'; });
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('aria-label', SEA_MONTHS[mo - 1] + ' ' + y + ': sales ' + seaMoney(S) + ', expenses ' + seaMoney(E) + ', ' + fished + ' days fished');
+  svg.innerHTML = out;
+}
+let _seaT = null, _seaW = window.innerWidth;
+window.addEventListener('resize', function() { if (window.innerWidth === _seaW) return; _seaW = window.innerWidth; clearTimeout(_seaT); _seaT = setTimeout(renderSea, 150); });
+// sky follows the clock, on the lock screen and on the month picture
+function setSky() { const h = new Date().getHours(); document.body.dataset.sky = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; }
+setSky(); setInterval(setSky, 600000);
+renderSea();
+
+// ---- warning counts from the desktop toolbar, shown in More on a phone ----
+(function() {
+  const targets = document.querySelectorAll('.more-badge');
+  function copy() {
+    let any = false;
+    targets.forEach(function(t) { const src = document.getElementById(t.dataset.from); t.textContent = src ? src.textContent.trim() : ''; if (t.textContent && t.dataset.from !== 'lock-badge') any = true; });
+    const more = document.getElementById('bnav-more'); if (more) more.classList.toggle('has-alert', any);
+  }
+  targets.forEach(function(t) { const src = document.getElementById(t.dataset.from); if (src) new MutationObserver(copy).observe(src, { childList: true, characterData: true, subtree: true }); });
+  copy();
 })();
 </script>
 </body>

@@ -1,8 +1,9 @@
-const CACHE_NAME = 'aafb-v3';
+const CACHE_NAME = 'aafb-v4';
 const ASSETS = [
   '/Al-Ahmed-Fishing-Boat/',
   '/Al-Ahmed-Fishing-Boat/index.html',
-  'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap'
+  '/Al-Ahmed-Fishing-Boat/ui/anek-latin.woff2',
+  '/Al-Ahmed-Fishing-Boat/ui/anek-latin-ext.woff2'
 ];
 
 self.addEventListener('install', function(e) {

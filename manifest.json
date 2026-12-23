@@ -4,8 +4,8 @@
   "description": "Fleet Management & Share Distribution System",
   "start_url": "/Al-Ahmed-Fishing-Boat/",
   "display": "standalone",
-  "background_color": "#0a1628",
-  "theme_color": "#c9a84c",
+  "background_color": "#0a1a23",
+  "theme_color": "#0e222d",
   "orientation": "portrait-primary",
   "icons": [
     {
