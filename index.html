@@ -3759,7 +3759,7 @@ function renderP1Table() {
     card.addEventListener('toggle', () => { if (card.open) _recOpen.add(r.id); else _recOpen.delete(r.id); });
     card.innerHTML = `
       <summary>
-        <span class="rec-date">${fmtDate(r.date)}<span class="rec-day">${seaDayName(r.date)}</span>${lockBadge(r.date, 'daily')}</span>
+        <span class="rec-date">${fmtDate(r.date)}<span class="rec-day">${typeof SEA_DAYS_READY !== 'undefined' ? seaDayName(r.date) : ''}</span>${lockBadge(r.date, 'daily')}</span>
         <span class="rec-profit" style="color:var(--${profit >= 0 ? 'sale' : 'cost'})">${profit < 0 ? '-' : ''}${fmt(Math.abs(profit))}</span>
         <span class="rec-sub">Sales ${fmt(totalSales)}, expenses ${fmt(totalExpense)}</span>
         <svg class="rec-chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -7639,11 +7639,39 @@ function gdriveConnect() {
       gdriveTokenExpiry = Date.now() + ((resp.expires_in || 3600) * 1000);
       localStorage.setItem('aafb_gdrive_token', gdriveToken);
       setDriveStatus(true, 'Connected ✓');
-      gdriveLoad(true);
+      // Connecting used to replace everything on this device with the Drive copy without asking.
+      // Now it loads by itself only when this device has no records; otherwise it asks first
+      // and keeps a safety copy.
+      const nothingHere = dailyRecords.length === 0 && attendanceRecords.length === 0 && paymentRecords.length === 0;
+      gdriveLoad(nothingHere);
     }
   });
   client.requestAccessToken();
 }
+
+// ===== TAP LOG (tap.html) =====
+// The tap log writes into the same records on this device. When it has, read them again
+// before anything here is shown or saved, so an open app never saves an old copy over them.
+let tapSeen = localStorage.getItem('aafb_tap_sync');
+function tapRefresh() {
+  const now = localStorage.getItem('aafb_tap_sync');
+  if (now === tapSeen) return;
+  tapSeen = now;
+  dailyRecords = load(KEY_DAILY); attendanceRecords = load(KEY_ATTEND); paymentRecords = load(KEY_PAYMENT);
+  fishSales = load(KEY_FISHSALES); supplierPays = load(KEY_SUPPAY); creditSales = load(KEY_CREDITSALES);
+  retailers = load(KEY_RETAILERS); tractorTrips = load(KEY_TRACTORTRIPS); tractorPays = load(KEY_TRACTORPAYS);
+  agentComms = load(KEY_AGENTCOMM);
+  lists = loadLists(); applyListsToConstants();
+  ['refreshListDropdowns', 'renderP1Table', 'renderP2Table', 'renderP4Table', 'renderP4Summary', 'renderFSTable',
+   'renderSupplierCards', 'renderSupplierPayTable', 'renderCreditSummary', 'renderTractorTable', 'renderTractorSummary',
+   'renderTractorPayTable', 'renderAgentSummary', 'renderAgentCommTable'].forEach(function(fn) {
+    try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+  });
+}
+window.addEventListener('storage', function(e) { if (e.key === 'aafb_tap_sync') tapRefresh(); });
+window.addEventListener('focus', tapRefresh);
+window.addEventListener('pageshow', tapRefresh);
+document.addEventListener('visibilitychange', function() { if (!document.hidden) tapRefresh(); });
 
 function getAllData() {
   return {
@@ -10380,6 +10408,7 @@ function closeMoreSheet() {
       <div style="width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 12px;"></div>
       <div style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--gold);letter-spacing:2px;">More pages</div>
     </div>
+    <a href="tap.html" class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px;background:#007787;color:#fff;font-weight:700;padding:14px;">Tap log: quick entry</a>
     <div class="more-grid">
     <button class="more-item" data-page="5" onclick="goPage(5)"><span class="more-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 8-6 13-4 2 .8 4 2.4 5 4-1 1.6-3 3.2-5 4-5 2-10 0-13-4Z"/><path d="M17 9.5v5M6.5 10.5l-2-2.5M6.5 13.5l-2 2.5"/></svg></span> Fish Sales &amp; Suppliers</button>
     <button class="more-item" data-page="6" onclick="goPage(6)"><span class="more-ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2Z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><line x1="9" y1="8" x2="14" y2="8"/></svg></span> Credit Tracking</button>
@@ -10462,6 +10491,8 @@ let _seaMonth = '', _seaDay = 0;
 const SEA_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const SEA_DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function seaMoney(n) { return (n < 0 ? '−' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+var SEA_DAYS_READY = true;   // the records table is drawn once before this point; without this check start-up stopped there
+window.addEventListener('load', function() { renderP1Table(); });
 function seaDayName(iso) { const p = iso.split('-').map(Number); return SEA_DAYS[new Date(p[0], p[1] - 1, p[2]).getDay()] || ''; }
 function seaStep(by) {
   const p = _seaMonth.split('-').map(Number), d = new Date(p[0], p[1] - 1 + by, 1);
