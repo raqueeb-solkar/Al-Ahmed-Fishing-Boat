@@ -746,6 +746,11 @@
   #sound-panel[hidden] { display: none; }
   .snd-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 18px; color: var(--white); }
   #sound-panel #snd-power { width: auto; min-height: 40px; min-width: 88px; }
+  .snd-pick { display: grid; grid-template-columns: 48px 1fr 48px; align-items: stretch; background: var(--navy); border-radius: 9px; margin-bottom: 12px; }
+  .snd-pick button { background: none; border: 0; color: var(--gold); min-height: 56px; cursor: pointer; display: grid; place-items: center; align-content: center; border-radius: 9px; }
+  .snd-pick button:active { background: var(--teal); }
+  .snd-now b { font-size: 18px; font-weight: 650; color: var(--white); line-height: 1.2; }
+  .snd-now span { font-size: 14px; color: var(--muted); }
   #snd-vol { width: 100%; height: 32px; accent-color: var(--gold); cursor: pointer; }
   .snd-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin-top: 4px; }
   .snd-list label { display: flex; align-items: center; gap: 9px; min-height: 44px; font-size: 16px; color: var(--text); cursor: pointer; margin: 0; }
@@ -10410,6 +10415,11 @@ function closeMoreSheet() {
 
 <div id="sound-panel" role="group" aria-label="Music and sea sounds" hidden>
   <div class="snd-top"><b>Music and sea</b><button id="snd-power" type="button" class="btn btn-primary btn-sm" onclick="sndPower()">Turn on</button></div>
+  <div class="snd-pick">
+    <button type="button" onclick="sndPick(-1)" aria-label="Previous music"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="snd-now" onclick="sndPick(1)" title="Tap to change the music" aria-live="polite"><b id="snd-name"></b><span id="snd-count"></span></button>
+    <button type="button" onclick="sndPick(1)" aria-label="Next music"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
   <label for="snd-vol">Volume</label>
   <input type="range" id="snd-vol" min="5" max="100" step="5" oninput="sndSetVol(this.value)">
   <div class="snd-list">
@@ -10529,7 +10539,7 @@ renderSea();
 // Everything is made live by the phone (Web Audio): no sound files, no internet, no licence.
 // The choice is kept on this phone only (aafb_sound) and is not part of the records or backups.
 const SEA_KEY = 'aafb_sound';
-const seaSound = Object.assign({ on: false, vol: 50, music: true, waves: true, birds: true, wind: true, boat: true }, (function() { try { return JSON.parse(localStorage.getItem(SEA_KEY) || '{}') || {}; } catch (e) { return {}; } })());
+const seaSound = Object.assign({ on: false, vol: 50, music: true, track: 0, waves: true, birds: true, wind: true, boat: true }, (function() { try { return JSON.parse(localStorage.getItem(SEA_KEY) || '{}') || {}; } catch (e) { return {}; } })());
 let _snd = null;                                   // the running engine: { ctx, master, layer, timers }
 
 function sndRand(a, b) { return a + Math.random() * (b - a); }
@@ -10614,32 +10624,77 @@ function sndBell(e, t) {                           // a buoy bell, far away
   }
   return sndRand(35, 70);
 }
-// ---- calm music: long soft chords and a few slow notes, no beat, no tune to follow ----
-const SND_CHORDS = [[146.83, 220, 329.63, 369.99], [123.47, 220, 293.66, 369.99], [98, 196, 293.66, 369.99], [110, 220, 293.66, 329.63], [98, 246.94, 293.66, 440], [146.83, 220, 293.66, 440]];
-const SND_NOTES = [293.66, 329.63, 369.99, 440, 493.88, 587.33];       // D major, five-note scale: every note fits every chord
+// ---- calm music: long soft chords and slow notes, no beat, no tune to follow ----
+// Each track: chords (Hz), hold = seconds per chord, rise = fade-in, bright = tone, gap = seconds between notes, more = chance of a second note
+const SND_TRACKS = [
+  { name: 'Calm sea', level: 1, hold: 13, rise: 4.5, bright: 1, gap: [4, 8], more: 0.35, voice: 'soft', vol: 1,
+    chords: [[146.83, 220, 329.63, 369.99], [123.47, 220, 293.66, 369.99], [98, 196, 293.66, 369.99], [110, 220, 293.66, 329.63], [98, 246.94, 293.66, 440], [146.83, 220, 293.66, 440]],
+    notes: [293.66, 329.63, 369.99, 440, 493.88, 587.33] },
+  { name: 'Deep calm', level: 0.72, hold: 24, rise: 9, bright: 0.7, gap: [16, 28], more: 0, voice: 'soft', vol: 0.85,
+    chords: [[130.81, 196, 261.63, 329.63], [110, 196, 261.63, 329.63], [87.31, 174.61, 261.63, 329.63], [130.81, 196, 293.66, 392]],
+    notes: [261.63, 293.66, 329.63, 392] },
+  { name: 'Night harbour', level: 0.9, hold: 18, rise: 6.5, bright: 0.8, gap: [9, 16], more: 0.25, voice: 'bell', vol: 0.75,
+    chords: [[110, 220, 261.63, 329.63], [87.31, 220, 261.63, 349.23], [130.81, 196, 261.63, 329.63], [98, 196, 246.94, 293.66]],
+    notes: [440, 523.25, 587.33, 659.25, 783.99] },
+  { name: 'Morning light', level: 0.95, hold: 14, rise: 4.5, bright: 1.35, gap: [5, 9], more: 0.5, voice: 'pluck', vol: 0.8,
+    chords: [[98, 246.94, 293.66, 392], [130.81, 246.94, 329.63, 392], [164.81, 246.94, 293.66, 392], [146.83, 220, 293.66, 392]],
+    notes: [392, 440, 493.88, 587.33, 659.25] },
+  { name: 'Evening flute', level: 0.9, hold: 16, rise: 5, bright: 0.75, gap: [7, 12], more: 1, voice: 'flute', vol: 0.75,
+    chords: [[110, 164.81, 220, 329.63], [110, 164.81, 246.94, 329.63], [110, 185, 220, 277.18], [110, 164.81, 220, 277.18]],
+    notes: [440, 493.88, 554.37, 659.25, 739.99] }
+];
 let _sndChord = 0, _sndNote = 2;
+function sndTrack() { return SND_TRACKS[seaSound.track] || SND_TRACKS[0]; }
+function sndTrackBus(e) {                          // each track plays through its own fader, so a change melts from one to the next
+  const now = e.ctx.currentTime, old = e.bus;
+  if (old) { [old.out, old.send].forEach(function(g) { g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, 0.7); }); setTimeout(function() { old.out.disconnect(); old.send.disconnect(); }, 6000); }
+  const v = sndTrack().level; e.bus = { out: sndGain(e.ctx, v, e.layer.music), send: sndGain(e.ctx, v, e.hall) };
+  _sndChord = 0; _sndNote = 2;
+}
 function sndChord(e, t) {
-  const ctx = e.ctx, hold = 13, warm = sndFilter(ctx, 'lowpass', 620, 0.3, e.layer.music);
-  warm.frequency.setValueAtTime(480, t); warm.frequency.linearRampToValueAtTime(1050, t + hold * 0.55); warm.frequency.linearRampToValueAtTime(460, t + hold + 5);
-  SND_CHORDS[_sndChord++ % SND_CHORDS.length].forEach(function(f, i) {
+  const ctx = e.ctx, k = sndTrack(), hold = k.hold, tail = k.rise + 0.5, warm = sndFilter(ctx, 'lowpass', 480 * k.bright, 0.3, e.bus.out);
+  warm.frequency.setValueAtTime(480 * k.bright, t); warm.frequency.linearRampToValueAtTime(1050 * k.bright, t + hold * 0.55); warm.frequency.linearRampToValueAtTime(460 * k.bright, t + hold + tail);
+  k.chords[_sndChord++ % k.chords.length].forEach(function(f, i) {
     const g = sndGain(ctx, 0, sndPan(ctx, [0, -0.4, 0.4, 0][i], warm)), v = [0.05, 0.04, 0.032, 0.024][i], late = i * 0.5;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 4.5 + late); g.gain.setValueAtTime(v, t + hold - 1); g.gain.linearRampToValueAtTime(0, t + hold + 5);
-    [[0, 1], [5, 0.22]].forEach(function(p) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = p[0]; o.connect(sndGain(ctx, p[1], g)); o.start(t); o.stop(t + hold + 5.1); });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + k.rise + late); g.gain.setValueAtTime(v, t + hold - 1); g.gain.linearRampToValueAtTime(0, t + hold + tail);
+    [[0, 1], [5, 0.22]].forEach(function(p) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = p[0]; o.connect(sndGain(ctx, p[1], g)); o.start(t); o.stop(t + hold + tail + 0.1); });
   });
   return hold;
 }
+const SND_VOICES = {                               // [harmonic, loudness, seconds to fade] and how softly the note begins
+  soft:  { start: 0.05,  parts: [[1, 1, 4.5], [2, 0.18, 2.2], [3, 0.05, 1]] },
+  bell:  { start: 0.02,  parts: [[1, 1, 6], [2.01, 0.22, 3.5], [3.98, 0.05, 1.5]] },
+  pluck: { start: 0.012, parts: [[1, 1, 2.8], [2, 0.3, 1.4], [3, 0.14, 0.8], [4, 0.06, 0.5]] }
+};
+function sndFlute(e, t, f, v, len, from) {         // a breathy wooden flute that slides gently into the note
+  const ctx = e.ctx, g = sndGain(ctx, 0, e.bus.out), o = ctx.createOscillator(), o2 = ctx.createOscillator(), shake = ctx.createOscillator(), depth = sndGain(ctx, 0, o.frequency);
+  g.connect(e.bus.send); o.connect(g); o2.connect(sndGain(ctx, 0.16, g)); shake.frequency.value = sndRand(4.3, 5); shake.connect(depth);
+  depth.gain.setValueAtTime(0, t + len * 0.35); depth.gain.linearRampToValueAtTime(f * 0.006, t + len * 0.7);
+  [[o, 1], [o2, 2]].forEach(function(p) { p[0].frequency.setValueAtTime(from * p[1], t); p[0].frequency.exponentialRampToValueAtTime(f * p[1], t + 0.22); });
+  const air = ctx.createBufferSource(), band = sndFilter(ctx, 'bandpass', f * 2, 2.5, sndGain(ctx, 0.12, g)); air.buffer = e.hiss; air.loop = true; air.connect(band); air.start(t, Math.random() * 5); air.stop(t + len + 0.05);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.35); g.gain.setValueAtTime(v, t + len * 0.6); g.gain.linearRampToValueAtTime(0, t + len);
+  [o, o2, shake].forEach(function(x) { x.start(t); x.stop(t + len + 0.05); });
+}
 function sndSoftNote(e, t) {
-  const ctx = e.ctx;
-  for (let i = 0, n = Math.random() < 0.35 ? 2 : 1; i < n; i++) {
-    _sndNote = Math.max(0, Math.min(SND_NOTES.length - 1, _sndNote + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));    // moves by small steps
-    const f = SND_NOTES[_sndNote], pan = sndPan(ctx, sndRand(-0.35, 0.35), e.layer.music), v = sndRand(0.045, 0.07);
-    [[1, 1, 4.5], [2, 0.18, 2.2], [3, 0.05, 1]].forEach(function(p) {
-      const g = sndGain(ctx, 0, pan), o = ctx.createOscillator(); o.frequency.value = f * p[0]; o.connect(g); g.connect(e.hall);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]); o.start(t); o.stop(t + p[2] + 0.05);
+  const ctx = e.ctx, k = sndTrack(), flute = k.voice === 'flute', count = flute ? Math.floor(sndRand(2, 5)) : (Math.random() < k.more ? 2 : 1), begin = t; let from = 0;
+  for (let i = 0; i < count; i++) {
+    _sndNote = Math.max(0, Math.min(k.notes.length - 1, _sndNote + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));    // moves by small steps
+    const f = k.notes[_sndNote], v = sndRand(0.045, 0.07) * k.vol;
+    if (flute) { const len = i === count - 1 ? sndRand(3, 4.5) : sndRand(1.3, 2.2); sndFlute(e, t, f, v, len, from || f * 0.97); from = f; t += len * 0.9; continue; }
+    const voice = SND_VOICES[k.voice], pan = sndPan(ctx, sndRand(-0.35, 0.35), e.bus.out);
+    voice.parts.forEach(function(p) {
+      const g = sndGain(ctx, 0, pan), o = ctx.createOscillator(); o.frequency.value = f * p[0]; o.connect(g); g.connect(e.bus.send);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + voice.start); g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]); o.start(t); o.stop(t + p[2] + 0.05);
     });
-    t += sndRand(1.6, 2.4);
+    if (i < count - 1) t += sndRand(1.6, 2.4);
   }
-  return sndRand(4, 8);
+  return t - begin + sndRand(k.gap[0], k.gap[1]);
+}
+function sndPick(step) {                           // the change-music buttons
+  seaSound.track = ((seaSound.track || 0) + step + SND_TRACKS.length) % SND_TRACKS.length;
+  if (!seaSound.music) sndSetLayer('music', true);
+  sndSave(); sndShow();
+  if (_snd) { sndTrackBus(_snd); _snd.tune++; }
 }
 const SND_KINDS = ['music', 'waves', 'birds', 'wind', 'boat'];
 const SND_CALM = [sndGull, sndTern, sndCreak, sndBell];                 // these wait while you are typing
@@ -10653,13 +10708,14 @@ function sndBuild(ctx) {                           // steady parts + mixer; also
   SND_KINDS.forEach(function(k) { e.layer[k] = sndGain(ctx, seaSound[k] ? SND_MIX[k] : 0, e.master); });
   e.echo = ctx.createDelay(1); e.echo.delayTime.value = 0.31; const back = sndGain(ctx, 0.32, e.echo); const soft = sndFilter(ctx, 'lowpass', 2200, 0.4, back); e.echo.connect(soft); const wet = sndGain(ctx, 0.35, e.master); e.echo.connect(wet);
   e.hall = ctx.createDelay(1.5); e.hall.delayTime.value = 0.62; const again = sndGain(ctx, 0.42, e.hall), mild = sndFilter(ctx, 'lowpass', 1500, 0.3, again); e.hall.connect(mild); e.hall.connect(sndGain(ctx, 0.4, e.layer.music));
+  sndTrackBus(e); e.tune = 0;
   e.hiss = sndNoise(ctx, 7, false); const deep = sndNoise(ctx, 9, true);
   sndLoop(ctx, deep, sndFilter(ctx, 'lowpass', 420, 0.3, sndGain(ctx, 0.35, e.layer.waves)));
   const wg = sndGain(ctx, 0.05, e.layer.wind), wf = sndFilter(ctx, 'bandpass', 480, 1.1, wg); sndLoop(ctx, e.hiss, wf);
   [[0.07, 190, wf.frequency], [0.11, 0.028, wg.gain], [0.031, 120, wf.frequency]].forEach(function(l) { const o = ctx.createOscillator(); o.frequency.value = l[0]; o.connect((function() { const g = ctx.createGain(); g.gain.value = l[1]; g.connect(l[2]); return g; })()); o.start(); });
   return e;
 }
-let _sndTyping = false, _sndTypeT = null;
+let _sndTyping = false, _sndTypeT = null, _sndTypeI = null;
 function sndVolume() { return Math.pow(seaSound.vol / 100, 1.6) * 2 * (_sndTyping ? 0.5 : 1); }
 function sndStart() {
   if (_snd) { _snd.ctx.resume(); return; }
@@ -10668,9 +10724,10 @@ function sndStart() {
   e.ctx.resume();
   e.master.gain.setTargetAtTime(sndVolume(), e.ctx.currentTime, 0.8);        // fades in gently
   SND_EVENTS.forEach(function(ev, i) {
-    let next = e.ctx.currentTime + 0.1 + ev[2];
+    let next = e.ctx.currentTime + 0.1 + ev[2], tune = e.tune;
     (function tick() {
       if (_snd !== e) return;
+      if (ev[0] === 'music' && tune !== e.tune) { tune = e.tune; next = e.ctx.currentTime + 0.1 + ev[2]; }       // new music chosen: begin it now
       if (e.ctx.state === 'running' && next - e.ctx.currentTime < 0.5) { const at = Math.max(next, e.ctx.currentTime + 0.05); next = at + (seaSound[ev[0]] && !(_sndTyping && SND_CALM.indexOf(ev[1]) !== -1) ? ev[1](e, at) : 2); }
       e.timers[i] = setTimeout(tick, 250);
     })();
@@ -10688,6 +10745,8 @@ function sndShow() {
   b.classList.toggle('on', seaSound.on); b.setAttribute('aria-label', 'Music and sea sounds, ' + (seaSound.on ? 'on' : 'off'));
   document.getElementById('snd-power').textContent = seaSound.on ? 'Turn off' : 'Turn on';
   document.getElementById('snd-vol').value = seaSound.vol;
+  document.getElementById('snd-name').textContent = sndTrack().name;
+  document.getElementById('snd-count').textContent = 'Music ' + (SND_TRACKS.indexOf(sndTrack()) + 1) + ' of ' + SND_TRACKS.length;
   SND_KINDS.forEach(function(k) { document.getElementById('snd-' + k).checked = seaSound[k]; });
 }
 function sndPower() { seaSound.on = !seaSound.on; sndSave(); sndShow(); if (seaSound.on) sndStart(); else sndStop(); }
@@ -10706,6 +10765,8 @@ document.addEventListener('click', sndFirstTap); document.addEventListener('keyd
 // while you are filling in a form: half the volume, and no birds, creaks or bell
 function sndTyping(on) {
   if (_sndTyping === on) return; _sndTyping = on;
+  clearInterval(_sndTypeI);       // a box can vanish without telling us (password box after unlock), so look again now and then
+  if (on) _sndTypeI = setInterval(function() { if (!sndIsField(document.activeElement)) sndTyping(false); }, 2500);
   if (_snd) _snd.master.gain.setTargetAtTime(sndVolume(), _snd.ctx.currentTime, on ? 0.4 : 1.2);
 }
 function sndIsField(el) { return el && el.matches && el.matches('textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button])'); }
