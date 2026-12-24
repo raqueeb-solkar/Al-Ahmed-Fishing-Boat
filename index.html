@@ -988,7 +988,7 @@
     <div class="header-title">Al Ahmed Fishing Boat</div>
     <div class="header-sub">Fleet records and crew shares</div>
   </div>
-  <button id="sound-btn" type="button" onclick="sndPanel()" aria-expanded="false" aria-controls="sound-panel" title="Sea sounds"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="snd-w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="snd-x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  <button id="sound-btn" type="button" onclick="sndPanel()" aria-expanded="false" aria-controls="sound-panel" title="Music and sea sounds"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="snd-w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="snd-x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
 </div>
 
 <nav class="nav">
@@ -10408,11 +10408,12 @@ function closeMoreSheet() {
   </div>
 </div>
 
-<div id="sound-panel" role="group" aria-label="Sea sounds" hidden>
-  <div class="snd-top"><b>Sea sounds</b><button id="snd-power" type="button" class="btn btn-primary btn-sm" onclick="sndPower()">Turn on</button></div>
+<div id="sound-panel" role="group" aria-label="Music and sea sounds" hidden>
+  <div class="snd-top"><b>Music and sea</b><button id="snd-power" type="button" class="btn btn-primary btn-sm" onclick="sndPower()">Turn on</button></div>
   <label for="snd-vol">Volume</label>
   <input type="range" id="snd-vol" min="5" max="100" step="5" oninput="sndSetVol(this.value)">
   <div class="snd-list">
+    <label><input type="checkbox" id="snd-music" onchange="sndSetLayer('music',this.checked)">Calm music</label>
     <label><input type="checkbox" id="snd-waves" onchange="sndSetLayer('waves',this.checked)">Waves</label>
     <label><input type="checkbox" id="snd-birds" onchange="sndSetLayer('birds',this.checked)">Sea birds</label>
     <label><input type="checkbox" id="snd-wind" onchange="sndSetLayer('wind',this.checked)">Wind</label>
@@ -10528,7 +10529,7 @@ renderSea();
 // Everything is made live by the phone (Web Audio): no sound files, no internet, no licence.
 // The choice is kept on this phone only (aafb_sound) and is not part of the records or backups.
 const SEA_KEY = 'aafb_sound';
-const seaSound = Object.assign({ on: false, vol: 50, waves: true, birds: true, wind: true, boat: true }, (function() { try { return JSON.parse(localStorage.getItem(SEA_KEY) || '{}') || {}; } catch (e) { return {}; } })());
+const seaSound = Object.assign({ on: false, vol: 50, music: true, waves: true, birds: true, wind: true, boat: true }, (function() { try { return JSON.parse(localStorage.getItem(SEA_KEY) || '{}') || {}; } catch (e) { return {}; } })());
 let _snd = null;                                   // the running engine: { ctx, master, layer, timers }
 
 function sndRand(a, b) { return a + Math.random() * (b - a); }
@@ -10613,22 +10614,53 @@ function sndBell(e, t) {                           // a buoy bell, far away
   }
   return sndRand(35, 70);
 }
-const SND_MIX = { waves: 1, birds: 1.5, wind: 6, boat: 2 };       // balance between the sounds
-const SND_EVENTS = [['waves', sndWave, 0], ['waves', sndWave, 3], ['birds', sndGull, 2.5], ['birds', sndTern, 7], ['boat', sndLap, 1], ['boat', sndCreak, 5], ['boat', sndBell, 14]];
+// ---- calm music: long soft chords and a few slow notes, no beat, no tune to follow ----
+const SND_CHORDS = [[146.83, 220, 329.63, 369.99], [123.47, 220, 293.66, 369.99], [98, 196, 293.66, 369.99], [110, 220, 293.66, 329.63], [98, 246.94, 293.66, 440], [146.83, 220, 293.66, 440]];
+const SND_NOTES = [293.66, 329.63, 369.99, 440, 493.88, 587.33];       // D major, five-note scale: every note fits every chord
+let _sndChord = 0, _sndNote = 2;
+function sndChord(e, t) {
+  const ctx = e.ctx, hold = 13, warm = sndFilter(ctx, 'lowpass', 620, 0.3, e.layer.music);
+  warm.frequency.setValueAtTime(480, t); warm.frequency.linearRampToValueAtTime(1050, t + hold * 0.55); warm.frequency.linearRampToValueAtTime(460, t + hold + 5);
+  SND_CHORDS[_sndChord++ % SND_CHORDS.length].forEach(function(f, i) {
+    const g = sndGain(ctx, 0, sndPan(ctx, [0, -0.4, 0.4, 0][i], warm)), v = [0.05, 0.04, 0.032, 0.024][i], late = i * 0.5;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 4.5 + late); g.gain.setValueAtTime(v, t + hold - 1); g.gain.linearRampToValueAtTime(0, t + hold + 5);
+    [[0, 1], [5, 0.22]].forEach(function(p) { const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = p[0]; o.connect(sndGain(ctx, p[1], g)); o.start(t); o.stop(t + hold + 5.1); });
+  });
+  return hold;
+}
+function sndSoftNote(e, t) {
+  const ctx = e.ctx;
+  for (let i = 0, n = Math.random() < 0.35 ? 2 : 1; i < n; i++) {
+    _sndNote = Math.max(0, Math.min(SND_NOTES.length - 1, _sndNote + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]));    // moves by small steps
+    const f = SND_NOTES[_sndNote], pan = sndPan(ctx, sndRand(-0.35, 0.35), e.layer.music), v = sndRand(0.045, 0.07);
+    [[1, 1, 4.5], [2, 0.18, 2.2], [3, 0.05, 1]].forEach(function(p) {
+      const g = sndGain(ctx, 0, pan), o = ctx.createOscillator(); o.frequency.value = f * p[0]; o.connect(g); g.connect(e.hall);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]); o.start(t); o.stop(t + p[2] + 0.05);
+    });
+    t += sndRand(1.6, 2.4);
+  }
+  return sndRand(4, 8);
+}
+const SND_KINDS = ['music', 'waves', 'birds', 'wind', 'boat'];
+const SND_CALM = [sndGull, sndTern, sndCreak, sndBell];                 // these wait while you are typing
+const SND_MIX = { music: 2.6, waves: 0.7, birds: 1.5, wind: 6, boat: 2 };       // balance between the sounds
+const SND_EVENTS = [['music', sndChord, 0.2], ['music', sndSoftNote, 6], ['waves', sndWave, 0], ['waves', sndWave, 3], ['birds', sndGull, 2.5], ['birds', sndTern, 7], ['boat', sndLap, 1], ['boat', sndCreak, 5], ['boat', sndBell, 14]];
 
 function sndBuild(ctx) {                           // steady parts + mixer; also used for offline testing
   const e = { ctx: ctx, layer: {}, timers: [] }, lim = ctx.createDynamicsCompressor();
   lim.threshold.value = -10; lim.ratio.value = 8; lim.connect(ctx.destination);
   e.master = sndGain(ctx, 0, lim);
-  ['waves', 'birds', 'wind', 'boat'].forEach(function(k) { e.layer[k] = sndGain(ctx, seaSound[k] ? SND_MIX[k] : 0, e.master); });
+  SND_KINDS.forEach(function(k) { e.layer[k] = sndGain(ctx, seaSound[k] ? SND_MIX[k] : 0, e.master); });
   e.echo = ctx.createDelay(1); e.echo.delayTime.value = 0.31; const back = sndGain(ctx, 0.32, e.echo); const soft = sndFilter(ctx, 'lowpass', 2200, 0.4, back); e.echo.connect(soft); const wet = sndGain(ctx, 0.35, e.master); e.echo.connect(wet);
+  e.hall = ctx.createDelay(1.5); e.hall.delayTime.value = 0.62; const again = sndGain(ctx, 0.42, e.hall), mild = sndFilter(ctx, 'lowpass', 1500, 0.3, again); e.hall.connect(mild); e.hall.connect(sndGain(ctx, 0.4, e.layer.music));
   e.hiss = sndNoise(ctx, 7, false); const deep = sndNoise(ctx, 9, true);
   sndLoop(ctx, deep, sndFilter(ctx, 'lowpass', 420, 0.3, sndGain(ctx, 0.35, e.layer.waves)));
   const wg = sndGain(ctx, 0.05, e.layer.wind), wf = sndFilter(ctx, 'bandpass', 480, 1.1, wg); sndLoop(ctx, e.hiss, wf);
   [[0.07, 190, wf.frequency], [0.11, 0.028, wg.gain], [0.031, 120, wf.frequency]].forEach(function(l) { const o = ctx.createOscillator(); o.frequency.value = l[0]; o.connect((function() { const g = ctx.createGain(); g.gain.value = l[1]; g.connect(l[2]); return g; })()); o.start(); });
   return e;
 }
-function sndVolume() { return Math.pow(seaSound.vol / 100, 1.6) * 2; }
+let _sndTyping = false, _sndTypeT = null;
+function sndVolume() { return Math.pow(seaSound.vol / 100, 1.6) * 2 * (_sndTyping ? 0.5 : 1); }
 function sndStart() {
   if (_snd) { _snd.ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -10639,7 +10671,7 @@ function sndStart() {
     let next = e.ctx.currentTime + 0.1 + ev[2];
     (function tick() {
       if (_snd !== e) return;
-      if (e.ctx.state === 'running' && next - e.ctx.currentTime < 0.5) { const at = Math.max(next, e.ctx.currentTime + 0.05); next = at + (seaSound[ev[0]] ? ev[1](e, at) : 2); }
+      if (e.ctx.state === 'running' && next - e.ctx.currentTime < 0.5) { const at = Math.max(next, e.ctx.currentTime + 0.05); next = at + (seaSound[ev[0]] && !(_sndTyping && SND_CALM.indexOf(ev[1]) !== -1) ? ev[1](e, at) : 2); }
       e.timers[i] = setTimeout(tick, 250);
     })();
   });
@@ -10653,10 +10685,10 @@ function sndStop() {
 function sndSave() { try { localStorage.setItem(SEA_KEY, JSON.stringify(seaSound)); } catch (e) {} }
 function sndShow() {
   const b = document.getElementById('sound-btn');
-  b.classList.toggle('on', seaSound.on); b.setAttribute('aria-label', 'Sea sounds, ' + (seaSound.on ? 'on' : 'off'));
+  b.classList.toggle('on', seaSound.on); b.setAttribute('aria-label', 'Music and sea sounds, ' + (seaSound.on ? 'on' : 'off'));
   document.getElementById('snd-power').textContent = seaSound.on ? 'Turn off' : 'Turn on';
   document.getElementById('snd-vol').value = seaSound.vol;
-  ['waves', 'birds', 'wind', 'boat'].forEach(function(k) { document.getElementById('snd-' + k).checked = seaSound[k]; });
+  SND_KINDS.forEach(function(k) { document.getElementById('snd-' + k).checked = seaSound[k]; });
 }
 function sndPower() { seaSound.on = !seaSound.on; sndSave(); sndShow(); if (seaSound.on) sndStart(); else sndStop(); }
 function sndSetVol(v) { seaSound.vol = +v; sndSave(); if (_snd) _snd.master.gain.setTargetAtTime(sndVolume(), _snd.ctx.currentTime, 0.05); }
@@ -10671,6 +10703,14 @@ document.addEventListener('keydown', function(ev) { if (ev.key === 'Escape') snd
 // browsers allow sound only after a touch, so a phone with sounds left on starts them at the first tap
 function sndFirstTap(ev) { if (ev.target.closest && ev.target.closest('#snd-power')) return; if (seaSound.on) sndStart(); }
 document.addEventListener('click', sndFirstTap); document.addEventListener('keydown', sndFirstTap);
+// while you are filling in a form: half the volume, and no birds, creaks or bell
+function sndTyping(on) {
+  if (_sndTyping === on) return; _sndTyping = on;
+  if (_snd) _snd.master.gain.setTargetAtTime(sndVolume(), _snd.ctx.currentTime, on ? 0.4 : 1.2);
+}
+function sndIsField(el) { return el && el.matches && el.matches('textarea, select, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button])'); }
+document.addEventListener('focusin', function(ev) { if (sndIsField(ev.target)) { clearTimeout(_sndTypeT); sndTyping(true); } });
+document.addEventListener('focusout', function() { clearTimeout(_sndTypeT); _sndTypeT = setTimeout(function() { if (!sndIsField(document.activeElement)) sndTyping(false); }, 2500); });
 // silent whenever the app is not on the screen
 document.addEventListener('visibilitychange', function() { if (_snd) { if (document.hidden) _snd.ctx.suspend(); else _snd.ctx.resume(); } });
 sndShow();
