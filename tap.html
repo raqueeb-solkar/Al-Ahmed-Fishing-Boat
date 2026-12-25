@@ -66,6 +66,7 @@ h2{font-size:18px;font-weight:700;line-height:1.2;margin-bottom:8px}
 #month .chip{min-height:44px;padding:4px 12px;font-size:15px}
 .two{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}
 .two label{cursor:pointer;display:inline-flex;align-items:center}.two input{position:absolute;opacity:0;width:1px;height:1px}.two label:focus-within{outline:3px solid var(--yel)}
+.send{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.send p{font-size:15px;color:var(--soft)}.send button{min-height:54px;border-radius:14px;background:var(--on);color:var(--onink);font-weight:700;font-size:18px}.send .ghost{min-height:46px;background:var(--chip);color:var(--ink);font-size:16px}
 .empty{padding:10px 0 14px;color:var(--soft)}
 .miss{padding:10px 0;border-top:1px solid var(--line)}
 .miss p{font-size:15px;color:var(--soft);margin-bottom:6px}
@@ -108,7 +109,7 @@ h2{font-size:18px;font-weight:700;line-height:1.2;margin-bottom:8px}
 </head>
 <body>
 <header>
-  <div class="top"><h1>Boat tap log</h1><a href="./" style="color:#fff;font-weight:600;padding:8px 0 8px 12px">Open boat app</a></div>
+  <div class="top"><h1>Boat tap log</h1></div>
   <div class="day"><button class="arr" id="prev" data-a="day" data-v="-1" aria-label="Previous day">‹</button><div><b id="dn"></b><span id="dd"></span></div><button class="arr" id="next" data-a="day" data-v="1" aria-label="Next day">›</button></div>
   <div class="sum" id="sum"></div>
 </header>
@@ -130,89 +131,6 @@ h2{font-size:18px;font-weight:700;line-height:1.2;margin-bottom:8px}
 <div id="toast" role="status" hidden></div>
 <script>
 {
-// Writes tap entries into the boat app's own records on this device.
-// Every record it makes carries tap:<entry id>, so nothing is added twice.
-const Bridge=(get,set)=>{
-const MODES=['Cash','G Pay','UPI','Bank Transfer','Credit Card','Udhaar'];
-// notes look like "G Pay - reason" or "reason - G Pay"
-const split=t=>{const p=String(t||'').split(' - '),i=p.findIndex(x=>MODES.some(m=>low(m)===low(x)));return i<0?{rest:p.join(' - ').trim()}:{mode:MODES.find(m=>low(m)===low(p[i])),rest:p.filter((_,j)=>j!==i).join(' - ').trim()}};
-const K={daily:'aafb_daily',att:'aafb_attend',pay:'aafb_payment',fish:'aafb_fishsales',sup:'aafb_suppay',trip:'aafb_tractortrips',tpay:'aafb_tractorpays',cred:'aafb_creditsales',comm:'aafb_agentcomm',ret:'aafb_retailers',lists:'aafb_lists',locks:'aafb_locks'};
-let X,dirty,seq=0;
-const parse=(k,d)=>{try{return JSON.parse(get(k)||'null')??d}catch{return d}};
-const load=()=>{X={};dirty=new Set();for(const k in K)X[k]=parse(K[k],k==='lists'?null:[]);return X};
-const flush=()=>{if(!dirty.size)return;const old=[...dirty].map(k=>[K[k],get(K[k])]);
-try{for(const k of dirty)set(K[k],JSON.stringify(X[k]));set('aafb_tap_sync',String(Date.now()))}
-catch(e){for(const[k,v]of old)if(v!=null)try{set(k,v)}catch{}throw e}dirty.clear()};
-const nid=()=>{let n=Date.now()+seq++;const used=new Set([X.daily,X.pay,X.sup,X.tpay,X.cred].flat().map(r=>r.id));while(used.has(n))n=Date.now()+seq++;return n};
-const byDate=a=>a.sort((p,q)=>String(p.date).localeCompare(String(q.date)));
-const ready=()=>X.daily.length>0||X.att.length>0;
-const locked=(d,kind)=>X.locks.some(l=>l&&l.status!=='unlocked'&&l.startDate<=d&&d<=(kind==='payment'?(l.settleDate||l.endDate):l.endDate));
-const kindOf=t=>t==='expense'||t==='sale'?'daily':t==='attendance'?'attendance':t==='advance'?'payment':'';
-const w=n=>{const c=X.lists?.crew?.find(i=>i.name===n);return c&&c.weight>0?c.weight:1};
-const learn=(k,n,x={})=>{if(!n||!X.lists||!Array.isArray(X.lists[k]))return;if(X.lists[k].some(i=>i.name.toLowerCase()===n.toLowerCase()))return;X.lists[k].push({name:n,archived:false,...x});dirty.add('lists')};
-const money=(a,b)=>Math.abs((+a||0)-(+b||0))<.005,low=s=>String(s||'').trim().toLowerCase();
-/* one-row records */
-const S={
-advance:{k:'pay',make:e=>({member:e.person,date:e.date,type:'advance',amount:e.amount,notes:[e.mode,e.reason].filter(Boolean).join(' - ')}),same:(r,e)=>r.member===e.person&&r.date===e.date&&money(r.amount,e.amount)},
-received:{k:'sup',make:e=>({date:e.date,supplier:e.supplier,amount:e.amount,notes:e.mode||'Payment received'}),same:(r,e)=>!r.isExpense&&r.supplier===e.supplier&&r.date===e.date&&money(r.amount,e.amount)},
-tpay:{k:'tpay',make:e=>({provider:e.provider,date:e.date,amount:e.amount,notes:e.mode||''}),same:(r,e)=>r.provider===e.provider&&r.date===e.date&&money(r.amount,e.amount)},
-store:{k:'cred',make:e=>({date:e.date,retailer:e.retailer,fishname:'Material '+e.item+' - '+e.qty+' x Rs'+e.rate,qty:e.qty,rate:e.rate,amount:e.amount,payType:!e.mode||e.mode==='Udhaar'?'credit':'cash',source:'store',agent:'',notes:'Al Ahmed Fishing Tackle - store sale'+(e.mode?' - '+e.mode:'')}),same:(r,e)=>r.retailer===e.retailer&&r.date===e.date&&money(r.amount,e.amount)}};
-/* lines inside the day's record */
-const item=e=>e.type==='sale'?{notes:e.fish,fishname:e.fish,salenotes:e.kind==='Local cash'?'Local sale':e.kind==='Auction'?'Fully paid':'',supplier:e.kind==='Supplier'?e.supplier:e.kind==='Auction'?'Auction':'Local',saletype:e.kind==='Supplier'?'supplier':e.kind==='Auction'?'auction':'local',auctionAgent:e.kind==='Auction'?e.agent:'',buyer:'',payType:'cash',paidNow:0,trip:'',qty:e.qty||0,rate:e.rate||0,amount:e.amount}
-:(()=>{const c=e.cat==='Tractor'?'Tractor':[e.cat==='Other'?e.sub:e.enote,e.mode].filter(Boolean).join(' - ');return{notes:c?e.cat+': '+c:e.cat,cat:e.cat,custom:c,expSupplier:'',expQty:0,expRate:0,tractorProvider:e.cat==='Tractor'?e.provider:'',tractorTrips:e.cat==='Tractor'?e.trips:0,amount:e.amount}})();
-const arr=e=>e.type==='sale'?'saleItems':'expenseItems';
-const sameItem=(r,e)=>{const n=item(e);if(e.type==='sale')return r.supplier===n.supplier&&low(r.fishname)===low(n.fishname)&&(n.qty&&r.qty?r.qty===n.qty:money(r.amount,n.amount));
-return r.cat===n.cat&&money(r.amount,n.amount)&&(r.tractorProvider||'')===n.tractorProvider&&(e.cat!=='Other'||low(split(r.custom).rest)===low(e.sub))};
-const hit=e=>{const a=arr(e);for(const d of X.daily){const i=(d[a]||[]).findIndex(r=>r.tap===e.id);if(i>=0)return{d,i}}
-const s=e.sent;if(s){const d=X.daily.find(r=>r.date===s.date),i=d?(d[arr(s)]||[]).findIndex(r=>!r.tap&&sameItem(r,s)):-1;if(i>=0)return{d,i}}return null};
-const rebuild=d=>{const id=d.id,mine=r=>r.fromDaily&&r.dailyRecId===id;d.saleItems||=[];d.expenseItems||=[];
-if(d.saleItems.some(i=>i.supplier==='Auction')||d.expenseItems.some(i=>i.autoAgentComm)){const by={};for(const i of d.saleItems)if(i.supplier==='Auction'&&i.auctionAgent)by[i.auctionAgent]=(by[i.auctionAgent]||0)+(i.amount||0);
-X.comm=X.comm.filter(r=>!mine(r));d.expenseItems=d.expenseItems.filter(i=>!i.autoAgentComm);
-for(const a in by){const c=Math.round(by[a]*2)/100;if(c<=0)continue;X.comm.push({id:Date.now()+Math.random(),date:d.date,agent:a,saleAmount:by[a],commission:c,fromDaily:true,dailyRecId:id});d.expenseItems.push({notes:'Agent Commission: '+a,cat:'Agent Commission',custom:a,expSupplier:'',expQty:0,expRate:0,tractorProvider:'',tractorTrips:0,amount:c,autoAgentComm:true})}byDate(X.comm);dirty.add('comm')}
-const sum=a=>Math.round(a.reduce((t,i)=>t+(+i.amount||0),0)*100)/100;d.sales=sum(d.saleItems);d.expense=sum(d.expenseItems);
-X.fish=X.fish.filter(r=>!mine(r));for(const i of d.saleItems)if(i.supplier&&i.supplier!=='Local'&&i.supplier!=='Auction')X.fish.push({id:Date.now()+Math.random(),date:d.date,supplier:i.supplier,saleType:'supplier',qty:i.qty||0,rate:i.rate||0,amount:i.amount,payType:'credit',fishname:i.fishname||'',salenotes:i.salenotes||'',notes:i.fishname||i.notes||'',fromDaily:true,dailyRecId:id});byDate(X.fish);
-X.trip=X.trip.filter(r=>!mine(r));for(const i of d.expenseItems)if(i.cat==='Tractor'&&i.tractorProvider&&i.tractorTrips>0)X.trip.push({id:Date.now()+Math.random(),date:d.date,provider:i.tractorProvider,trips:i.tractorTrips,rate:100,amount:i.amount,notes:i.custom||'',fromDaily:true,dailyRecId:id});byDate(X.trip);
-if(!d.saleItems.length&&!d.expenseItems.length)X.daily=X.daily.filter(r=>r!==d);
-byDate(X.daily);dirty.add('daily').add('fish').add('trip')};
-const people=e=>[...(e.present||[]),...(e.gear||[])];
-const setEq=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
-const attHit=e=>X.att.find(r=>r.tap===e.id)||(e.sent&&X.att.find(r=>!r.tap&&r.date===e.sent.date&&setEq(r.present||[],people(e.sent))))||null;
-const attRec=(e,o)=>{const present=[...new Set(people(e))],weights={};for(const n of present){const k=o&&(o.present||[]).includes(n)?(o.weights?.[n]||1):w(n);if(k!==1)weights[n]=k}
-const p=e.season==='Squid'?e.paagi||[]:[],b=present.find(n=>/ Boat$/.test(n))||'Al Muhammad Boat',q=p.length?Math.floor(10000/p.length)/100:0;
-return{date:e.date,trip:o?o.trip||'':'Evening',fishingType:e.season,present,paagi:p.map((n,i)=>({name:n,percent:i?q:Math.round((100-q*(p.length-1))*100)/100,boat:1,boatName:b})),weights}};
-const find=e=>{if(e.type==='attendance')return attHit(e);if(S[e.type]){const a=X[S[e.type].k];return a.find(r=>r.tap===e.id)||(e.sent&&a.find(r=>!r.tap&&S[e.type].same(r,e.sent)))||null}return hit(e)};
-const send=e=>{const k=kindOf(e.type);if(k&&(locked(e.date,k)||e.sent&&locked(e.sent.date,k)))return'lock';
-if(e.type==='sale'&&!e.amount)return'rate';
-learn('crew',e.person,{phone:'',weight:1,owner:false});(e.present||[]).forEach(n=>learn('crew',n,{phone:'',weight:1,owner:false}));learn('suppliers',e.supplier,{phone:''});learn('fish',e.fish);learn('tractors',e.provider);learn('agents',e.agent);learn('expcats',e.type==='expense'?e.cat:'',{locked:false});
-if(e.type==='attendance'){let r=attHit(e);if(!r){const o=X.att.filter(x=>x.date===e.date);const s=o.find(x=>setEq(x.present||[],people(e)));if(s)r=s;else if(o.length&&!e.force)return'clash';else if(o.length)r=o[0]}
-if(r){const n=attRec(e,r);for(const x of Object.keys(r))delete r[x];Object.assign(r,n,{tap:e.id})}else X.att.push({...attRec(e),tap:e.id});byDate(X.att);dirty.add('att');return'ok'}
-if(S[e.type]){const s=S[e.type],a=X[s.k];let r=find(e);if(!r&&!e.again)r=a.find(x=>!x.tap&&s.same(x,e));
-if(r&&!e.sent&&!r.tap){r.tap=e.id}else if(r)Object.assign(r,s.make(e),{tap:e.id});else a.push({id:nid(),...s.make(e),tap:e.id});
-if(e.type==='store'&&!X.ret.some(x=>x.name===e.retailer)){X.ret.push({id:nid(),name:e.retailer,phone:'',address:''});dirty.add('ret')}
-byDate(a);dirty.add(s.k);return'ok'}
-const a=arr(e),n={...item(e),tap:e.id};let h=hit(e);if(h&&h.d.date!==e.date){h.d[a].splice(h.i,1);rebuild(h.d);h=null}
-let d=X.daily.find(r=>r.date===e.date);
-if(!h&&d&&!e.again&&!e.sent){const i=(d[a]||[]).findIndex(r=>!r.tap&&sameItem(r,e));if(i>=0)h={d,i}}
-if(h)h.d[a][h.i]={...h.d[a][h.i],...n,trip:h.d[a][h.i].trip??''},a==='expenseItems'&&delete h.d[a][h.i].trip;
-else{if(!d){d={id:nid(),date:e.date,sales:0,expense:0,saleItems:[],expenseItems:[]};X.daily.push(d)}(d[a]||=[]).push(n)}
-rebuild(d||h.d);return'ok'};
-const drop=e=>{const k=kindOf(e.type),f=find(e);if(!f)return'ok';if(k&&locked((e.sent||e).date,k))return'lock';
-if(e.type==='attendance'){X.att=X.att.filter(r=>r!==f);dirty.add('att')}else if(S[e.type]){const q=S[e.type].k;X[q]=X[q].filter(r=>r!==f);dirty.add(q)}else{f.d[arr(e)].splice(f.i,1);rebuild(f.d)}return'ok'};
-// The boat app drops the tap mark when a day is edited there. Put it back on the matching record.
-const mark=e=>{const f=find(e),k=kindOf(e.type);if(!f||k&&locked(e.sent.date,k))return;const r=f.d?f.d[arr(e)][f.i]:f;if(r.tap!==e.id){r.tap=e.id;dirty.add(f.d?'daily':e.type==='attendance'?'att':S[e.type].k)}};
-/* what the boat app already holds, in the tap log's own words */
-
-const isGear=n=>/^(Owner|Tandel|Genrator|Paagla|Paagi|Net |Dhanda )|Boat/.test(n);
-const hist=from=>{const o=[],ok=r=>r&&r.date>=from&&!r.tap;
-for(const d of X.daily){if(!(d.date>=from))continue;
-for(const i of d.saleItems||[])if(!i.tap)o.push({type:'sale',date:d.date,kind:i.supplier==='Local'?'Local cash':i.supplier==='Auction'?'Auction':'Supplier',fish:i.fishname||i.notes||'Fish',supplier:i.supplier,agent:i.auctionAgent||undefined,qty:i.qty||undefined,rate:i.rate||undefined,amount:i.amount});
-for(const i of d.expenseItems||[])if(!i.tap){const e={type:'expense',date:d.date,cat:i.cat||'Other',amount:i.amount};if(i.cat==='Tractor'){e.provider=i.tractorProvider;e.trips=i.tractorTrips}else{const c=split(i.custom);if(c.mode)e.mode=c.mode;if(e.cat==='Other')e.sub=c.rest||i.notes;else if(c.rest)e.enote=c.rest}o.push(e)}}
-for(const r of X.pay)if(ok(r)){const e={type:'advance',date:r.date,person:r.member,amount:r.amount};const p=String(r.notes||'').split(' - '),m=MODES.find(x=>low(x)===low(p[0]));if(m){e.mode=m;p.shift()}const q=p.join(' - ').trim();if(q)e.reason=q[0].toUpperCase()+q.slice(1);o.push(e)}
-for(const r of X.sup)if(ok(r)&&!r.isExpense){const e={type:'received',date:r.date,supplier:r.supplier,amount:r.amount},m=MODES.find(x=>low(x)===low(r.notes));if(m)e.mode=m;o.push(e)}
-for(const r of X.tpay)if(ok(r))o.push({type:'tpay',date:r.date,provider:r.provider,amount:r.amount,...(MODES.includes(r.notes)?{mode:r.notes}:{})});
-for(const r of X.att)if(ok(r))o.push({type:'attendance',date:r.date,season:r.fishingType||'Tarli',present:(r.present||[]).filter(n=>!isGear(n)),gear:(r.present||[]).filter(isGear),paagi:(r.paagi||[]).map(p=>p.name)});
-return byDate(o).reverse()};
-return{load,flush,send,drop,find,mark,ready,hist,isGear,get x(){return X}}};
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -222,7 +140,8 @@ const uniq=a=>[...new Set(a)];
 
 // Lists as used in the boat app. First `n` show at once, the rest sit behind More.
 const L={
-// Names of people and customers are never in this file. They come from the boat app on this device.
+// This page is a notepad. It never reads or changes the boat app. Names of people and customers
+// are never in this file: they are loaded once from a private file with Restore.
 cat:['Petrol','Tractor','Bhatta','Water','Dinner','Cold Drink','Nashta','Ice','Lunch','Other','Engine Oil','2T Oil','Waqti','Bangda','Rickshaw Petrol Rent','Tempo Rent'],
 sub:['Lassi','Bail Gadi','Medicine','Goni','Spark plug','Tractor Diesel'],
 enote:[],
@@ -248,7 +167,7 @@ const AREAS=['Ghar Kharcha','Personal','House Construction','Investment','Mainte
 const TOP={what:7,cat:10,fish:4,supplier:4,agent:4,person:9,present:15,gear:8,retailer:4};
 const FIX=['trips','kind','mode','season','area','gear','paagi','provider'];
 const AMT={'advance:':[500,1000,2000,3000,5000],'received:':[50000,25000,20000,100000,10000],'tpay:':[2000,1000,500],'expense:':[100,200,500,1000]};
-const buy=f=>known().find(e=>e.type==='sale'&&e.kind==='Supplier'&&e.fish===f)?.supplier;
+const buy=f=>known().find(e=>e.type==='sale'&&e.kind==='Supplier'&&e.fish===f)?.supplier||list('supplier').find(x=>x.toLowerCase().includes(String(f).toLowerCase()))||list('supplier')[0];
 const T={
 expense:{n:'Expense',c:'--red',i:'<path d="M5 21V6l3-3h7l4 4v14zM8 3v4h5M9 12l6 6M15 12l-6 6"/>'},
 sale:{n:'Sales',c:'--sea',i:'<path d="M2 12c4-6 10-7 15-1l5-4v10l-5-4c-5 6-11 5-15-1zM7 11v.01M11 9c1.500 2 1.500 4 0 6"/>'},
@@ -257,20 +176,12 @@ received:{n:'Money received',c:'--blue',i:'<path d="M12 2v11M7 9l5 5 5-5M3 14v6h
 attendance:{n:'Share Holder Attendance',c:'--ink',i:'<path d="M8 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7M2 20c0-8 12-8 12 0M15 12l2.500 2.500L22 9"/>'},
 tpay:{n:'Pay tractor',c:'--sea'},store:{n:'Store',c:'--sea'},house:{n:'House and other',c:'--sea'}};
 
-let D=today(),picked=false,F=null,S={},names=[],H=[],state='ok',more={},tt,lost=[];
-const LS=localStorage,B=Bridge(k=>LS.getItem(k),(k,v)=>LS.setItem(k,v));
+let D=today(),picked=false,F=null,S={},names=[],more={},tt;
+const LS=localStorage;
 const read=()=>{try{S=JSON.parse(LS.getItem('taplog_entries')||'{}')}catch{S={}}try{names=JSON.parse(LS.getItem('taplog_names')||'[]')}catch{names=[]}};
 const keep=()=>LS.setItem('taplog_entries',JSON.stringify(S));
 const all=()=>Object.entries(S).map(([id,e])=>({...e,id})).filter(e=>T[e.type]).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
-const known=()=>[...all(),...H].sort((a,b)=>b.date.localeCompare(a.date));
-// Take names from the boat app, most used first. The order is then kept so buttons do not move.
-const learnLists=()=>{const x=B.x,l=x.lists;let o={};try{o=JSON.parse(LS.getItem('taplog_order')||'{}')}catch{}
-const on=k=>(l?.[k]||[]).filter(i=>!i.archived).map(i=>i.name),cnt={},c=(k,n)=>{if(n)(cnt[k]||={})[n]=(cnt[k][n]||0)+1};
-for(const e of H){c('person',e.person);c('supplier',e.supplier);c('fish',e.fish);c('provider',e.provider);c('agent',e.agent);c('reason',e.reason);(e.present||[]).forEach(n=>c('person',n));(e.gear||[]).forEach(n=>c('gear',n));if(e.type==='expense'&&e.cat==='Other')c('sub',e.sub)}
-const crew=on('crew'),src={person:crew.filter(n=>!B.isGear(n)),gear:crew.filter(n=>B.isGear(n)&&!/^Paagi/.test(n)),supplier:on('suppliers'),fish:on('fish'),provider:on('tractors'),agent:on('agents').filter(n=>n!=='Other'),cat:on('expcats').filter(n=>n!=='Agent Commission'),retailer:x.ret.map(r=>r.name)};
-for(const k in src){if(!src[k].length)continue;const old=(o[k]||(k==='cat'?L.cat:[])).filter(n=>src[k].includes(n));L[k]=[...old,...src[k].filter(n=>!old.includes(n)).sort((a,b)=>(cnt[k]?.[b]||0)-(cnt[k]?.[a]||0))];o[k]=L[k]}
-for(const k of['reason','sub'])L[k]=uniq([...(o[k]||[]),...L[k],...Object.keys(cnt[k]||{}).filter(n=>cnt[k][n]>1&&n.length<26)]),o[k]=L[k];
-if(H.length)try{LS.setItem('taplog_order',JSON.stringify(o))}catch{}};
+const known=all;
 const lk=k=>k==='present'?'person':k==='what'?'what:'+F.v.area:k;
 const list=k=>{const b=lk(k);return uniq([...(L[b]||[]),...names.filter(x=>x.list===b).map(x=>String(x.name))])};
 
@@ -283,7 +194,7 @@ if(t==='received'){a('supplier','From');a('mode','Payment type',1)}
 if(t==='tpay'){a('provider','To');a('mode','Payment type',1)}
 if(t==='store'){a('retailer','Customer');a('mode','Payment type',1);a('item','Item')}
 if(t==='house'){a('what','What for');a('mode','Payment type',1)}
-if(t==='attendance'){a('season','Fishing');a('present','Tap to add or remove');if(v.season==='Squid'){a('gear','Boat, engine and nets',1);a('paagi','Paagi',1)}}
+if(t==='attendance'){a('season','Fishing');a('present','Tap to add or remove');if(v.season==='Squid')a('paagi','Paagi',1)}
 return o};
 const nums=f=>{const t=f.type,v=f.v;if(t==='attendance')return[];if(t==='sale')return v.kind==='Supplier'?[['qty','Weight, kg'],['rate','Rate, ₹ per kg']]:[['amount','Amount'],['qty','Weight, kg (if known)']];if(t==='store')return[['qty','Quantity'],['rate','Price each']];return[['amount','Amount']]};
 const MULTI=['present','gear','paagi'];
@@ -291,8 +202,8 @@ const val=s=>Math.round(String(s||'').split('+').reduce((a,x)=>a+(parseFloat(x)|
 const last=(t,p)=>known().find(e=>e.type===t&&(!p||p(e)));
 
 const blank=(t,area)=>{const f={type:t,date:D,v:{},n:{},cur:'',fresh:true};
-if(t==='sale'){const s=last('sale'),x=last('attendance');f.v={kind:'Supplier',fish:s?.fish||x?.season||'Tarli'};f.v.supplier=buy(f.v.fish)||L.supplier[0]}
-if(t==='received'){f.v.supplier=buy(last('sale')?.fish)||L.supplier[0];f.v.mode='Cash'}
+if(t==='sale'){const s=last('sale'),x=last('attendance');f.v={kind:'Supplier',fish:s?.fish||x?.season||'Tarli'};f.v.supplier=buy(f.v.fish)}
+if(t==='received'){f.v.supplier=buy(last('sale')?.fish||'Tarli');f.v.mode='Cash'}
 if(t==='advance')f.v.mode='Cash';
 if(t==='tpay')f.v={provider:L.provider[0],mode:'G Pay'};
 if(t==='store'){f.v.item='Gloves';f.v.mode='Udhaar';f.n={qty:'1',rate:'350'}}
@@ -332,8 +243,8 @@ case'received':return s(['#Advances & Payments Received from',e.supplier,e.amoun
 case'tpay':return s(['#Advances & Payments Paid to',e.provider,e.amount,e.mode]);
 case'store':return s(['#Store',e.item,'Qty',e.qty,'Rate',e.rate,e.retailer,e.mode]);
 case'house':return s(['#'+e.area,e.what,e.amount,e.mode]);
-case'attendance':return s(['#Share Holder Attendance',[...(e.present||[]),...(e.gear||[])].join(', '),e.paagi?.length?'Paagi '+e.paagi.join(', '):''])}};
-const sig=e=>JSON.stringify(Object.keys(e).filter(k=>!['id','ts','date','sent','why','again','force'].includes(k)).sort().map(k=>[k,e[k]]));
+case'attendance':return s(['#Share Holder Attendance Evening',e.season,'Fishing',(e.present||[]).join(' '),e.paagi?.length?'Paagi '+e.paagi.join(' '):''])}};
+const sig=e=>JSON.stringify(Object.keys(e).filter(k=>!['id','ts','date','cp','sent','why','again','force','dirty'].includes(k)).sort().map(k=>[k,e[k]]));
 
 /* ---- drawing ---- */
 const chip=(k,x,on)=>`<button class="chip" data-a="pick" data-k="${k}" data-v="${E(x)}" aria-pressed="${!!on}">${E(x)}</button>`;
@@ -361,30 +272,30 @@ $('home').hidden=true;box.hidden=false;const c=T[f.type].c;box.style.setProperty
 const N=nums(f),q=quick(),[s,no]=say();
 const K=['1','2','3','⌫','4','5','6','+','7','8','9','.','00','0','000',N.length>1?'Next':'C'],lab={'⌫':'Delete last digit','+':'Plus','.':'Decimal point','C':'Clear','Next':'Next box'};
 box.innerHTML=`<div class="fh"><button data-a="close">${f.id?'Back':'Done'}</button><h2>${E(f.type==='house'?f.v.area:T[f.type].n)}</h2><div class="fd"><button data-a="fday" data-v="-1" aria-label="Day before">‹</button><span>${E(short(f.date))}</span><button data-a="fday" data-v="1" aria-label="Day after">›</button></div></div>
-<div class="fs">${fields(f).map(group).join('')}${f.type==='sale'&&f.v.kind==='Auction'?'<p style="font-size:15px">The 2% agent commission is added for you.</p>':''}</div>
+<div class="fs">${fields(f).map(group).join('')}${f.type==='sale'&&f.v.kind==='Auction'?'<p style="font-size:15px">The 2% agent commission is added in the boat app.</p>':''}</div>
 <div class="dock">${N.length?`<div class="nums">${N.map(([k,h])=>`<button class="num" data-a="num" data-v="${k}" aria-pressed="${f.cur===k}"><small>${E(h)}</small><b>${E(f.n[k]||'0')}${/\+/.test(f.n[k]||'')?' = '+val(f.n[k]):''}</b></button>`).join('')}</div>${q.length?`<div class="quick">${q.map(x=>`<button class="chip" data-a="amt" data-v="${E(x)}">${E(Number(x).toLocaleString('en-IN'))}</button>`).join('')}</div>`:''}<div class="keys">${K.map(k=>`<button data-a="key" data-v="${k}"${/\d/.test(k)?'':' class="op"'}${lab[k]?` aria-label="${lab[k]}"`:''}>${k}</button>`).join('')}</div>`:''}
 <div class="br"><button class="save${no?' no':''}" data-a="save">${E(s)}</button>${f.id?'<button class="del" data-a="del">Delete</button>':''}</div></div>`;
 box.querySelector('.fs').scrollTop=st;
 if(f.adding)$('newname').focus();else if(ak)[...box.querySelectorAll('[data-a]')].find(b=>b.dataset.a===ak[0]&&b.dataset.k===ak[1]&&b.dataset.v===ak[2])?.focus({preventScroll:true})}
 
 let fast=[],froze=false;
-const pickFast=A=>{const m=new Map();for(const e of A){if(e.type!=='expense'&&e.type!=='advance')continue;const{id,ts,date,sent,why,again,force,...r}=e,s=sig(r),o=m.get(s)||{e:JSON.parse(JSON.stringify(r)),c:0};o.c++;m.set(s,o)}return[...m.values()].filter(x=>x.c>1).sort((a,b)=>b.c-a.c).slice(0,6).map(x=>x.e)};
-function draw(){const A=all(),d=[...A,...H].filter(e=>e.date===D),t=today(),x=dt(D);
+const pickFast=A=>{const m=new Map();for(const e of A){if(e.type!=='expense'&&e.type!=='advance')continue;const{id,ts,date,cp,sent,why,again,force,dirty,...r}=e,s=sig(r),o=m.get(s)||{e:JSON.parse(JSON.stringify(r)),c:0};o.c++;m.set(s,o)}return[...m.values()].filter(x=>x.c>1).sort((a,b)=>b.c-a.c).slice(0,6).map(x=>x.e)};
+function draw(){const A=all(),d=A.filter(e=>e.date===D),t=today(),x=dt(D);
 $('dn').textContent=D===t?'Today':D===shift(t,-1)?'Yesterday':x.toLocaleDateString('en-GB',{weekday:'long'});
 $('dd').textContent=x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
 $('next').disabled=D>=t;
 const add=k=>d.filter(e=>e.type===k).reduce((a,e)=>a+(e.amount||0),0);
 $('sum').innerHTML=[['Sales','sale'],['Expenses','expense'],['Advances','advance']].map(([n,k])=>`<span>${n} <b>${inr(add(k))}</b></span>`).join('');
 const nr=A.filter(e=>e.type==='sale'&&e.kind==='Supplier'&&!e.rate);
-const cl=A.filter(e=>e.why==='clash'),copy=!/^http/.test(location.protocol),off=!copy&&!B.ready();$('warn').hidden=!(nr.length||cl.length||lost.length||off||copy);$('warn').innerHTML=(copy?'<button data-a="copyinfo">This is a downloaded file, not the real tap log. Entries here cannot reach the boat app. Open the website address instead.</button>':'')+(off?'<button data-a="app">The boat app has no data on this device yet. Open it, connect Google Drive and load, then come back. New entries are kept here until then.</button>':'')+(lost.length?`<button data-a="back">${lost.length} ${lost.length>1?'entries are':'entry is'} no longer in the boat app, for example ${E(words(lost[0])[0])} on ${E(short(lost[0].date))}. Tap to put back.</button>`:'')+cl.slice(0,2).map(e=>`<button data-a="force" data-v="${E(e.id)}">${E(short(e.date))}: the boat app has different attendance. Tap to use this one, ${e.present.length} people.</button>`).join('')+nr.slice(0,3).map(e=>`<button data-a="edit" data-v="${E(e.id)}">${E(short(e.date))}: ${E(e.fish)} ${E(e.qty)} kg to ${E(e.supplier)} has no rate. Tap to add it.</button>`).join('');
+const un=uniq(A.filter(e=>!e.cp&&e.date<t&&e.date>=shift(t,-30)).map(e=>e.date)).filter(x=>x!==D);const copy=!/^http/.test(location.protocol);$('warn').hidden=!(nr.length||un.length||copy);$('warn').innerHTML=(copy?'<button data-a="copyinfo">This is a downloaded file, not the real tap log. Open the website address instead.</button>':'')+un.slice(0,3).map(x=>`<button data-a="goto" data-v="${E(x)}">${E(short(x))} has entries not sent to Keep yet. Tap to open that day.</button>`).join('')+nr.slice(0,3).map(e=>`<button data-a="edit" data-v="${E(e.id)}">${E(short(e.date))}: ${E(e.fish)} ${E(e.qty)} kg to ${E(e.supplier)} has no rate. Tap to add it.</button>`).join('');
 if(!froze){fast=pickFast(known());froze=true;$('fast').parentElement.hidden=!fast.length}$('fast').innerHTML=fast.map((e,i)=>{const w=words(e);return`<button class="chip" data-a="fast" data-v="${i}">${E(w[0])} ${E(inr(e.amount))}<small>${E(w[1])}</small></button>`}).join('');
 const has=(k,p)=>d.some(e=>e.type===k&&(!p||p(e))),miss=[];
 if(d.length&&has('attendance')||has('sale')){if(!has('sale'))miss.push(['sale','','Sale']);if(!has('attendance'))miss.push(['attendance','','Attendance']);if(!has('expense',e=>e.cat==='Petrol'))miss.push(['expense','Petrol','Petrol']);if(!has('expense',e=>e.cat==='Tractor'))miss.push(['expense','Tractor','Tractor'])}
 const order=['sale','expense','advance','received','tpay','store','house','attendance'];d.sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type)||(a.ts||0)-(b.ts||0));
-$('note').innerHTML=`<div class="nh"><h2>${E(short(D))}</h2>${d.length?'<button data-a="copy">Copy as Keep note</button>':''}</div>
-${d.length?d.map(e=>{const w=words(e);return`<${e.id?`button data-a="edit" data-v="${E(e.id)}"`:'div'} class="row"><span><b>${E(w[0])}</b><small>${E(w[1])}${e.id?(e.why==='lock'?'. Not sent, this period is locked in the boat app':''):'. Entered elsewhere'}</small></span><span class="amt">${e.type==='attendance'?'':e.amount?E(inr(e.amount)):'No rate'}</span></${e.id?'button':'div'}>`}).join(''):`<p class="empty">Nothing saved for this day yet. Tap a button to start.</p>`}
+$('note').innerHTML=`<div class="nh"><h2>${E(short(D))}</h2></div>
+${d.length?d.map(e=>{const w=words(e);return`<${e.id?`button data-a="edit" data-v="${E(e.id)}"`:'div'} class="row"><span><b>${E(w[0])}</b><small>${E(w[1])}</small></span><span class="amt">${e.type==='attendance'?'':e.amount?E(inr(e.amount)):'No rate'}</span></${e.id?'button':'div'}>`}).join(''):`<p class="empty">Nothing saved for this day yet. Tap a button to start.</p>`}
 ${miss.length?`<div class="miss"><p>Not entered for this day</p><div class="chips">${miss.map(m=>`<button class="chip" data-a="miss" data-k="${m[0]}" data-v="${m[1]}">${m[2]}</button>`).join('')}</div></div>`:''}
-<p class="sync">${(n=>n?n+(n>1?" entries":" entry")+" waiting to go into the boat app.":A.some(e=>e.sent)?"Everything is in the boat app on this device. Open the boat app and tap Save to update Google Drive.":"Entries go into the boat app on this device as you save them.")(A.filter(e=>!e.sent&&e.type!=="house").length)}</p>`;
+${sendBox(d)}`;
 const u=A.filter(e=>e.mode==='Udhaar'&&(e.type==='expense'||e.type==='house'));$('due').hidden=!u.length;
 $('due').innerHTML=u.length?`<div class="nh"><h2>Udhaar to pay</h2><h2>${E(inr(u.reduce((a,e)=>a+(e.amount||0),0)))}</h2></div><p class="empty" style="padding:0 0 10px">When you have paid, tap it and change the payment type.</p>${u.slice(0,30).map(e=>`<button class="row" data-a="edit" data-v="${E(e.id)}"><span><b>${E(words(e)[0])}</b><small>${E(short(e.date))}${e.enote?', '+E(e.enote):''}${e.type==='house'?', '+E(e.area):''}</small></span><span class="amt">${E(inr(e.amount))}</span></button>`).join('')}`:'';
 month(A);
@@ -398,29 +309,30 @@ let b=0;try{b=+LS.getItem('taplog_backup')||0}catch{}const nw=h.filter(e=>(e.ts|
 box.innerHTML=`<h2>${E(nm(m,{month:'long',year:'numeric'}))}</h2><div class="chips" style="margin-bottom:12px">${AREAS.map(x=>`<button class="chip" data-a="area" data-v="${E(x)}" aria-pressed="${x===MA}">${E(x)}</button>`).join('')}</div>
 <p class="big">${E(inr(sum(now)))}</p><p style="color:var(--soft);font-size:15px;margin-bottom:6px">${E(nm(p,{month:'long'}))}: ${E(inr(was))}${ud?'. Udhaar not paid yet: '+E(inr(ud)):''}</p>
 ${rows.map(([k,v])=>`<div class="bar"><div><span>${E(k)}</span><span>${E(inr(v))}</span></div><i style="width:${Math.max(2,v/top*100)}%"></i></div>`).join('')||'<p class="empty">Nothing entered for this month yet.</p>'}
-<p class="sync">These entries are only on this device and never go into the boat app. ${b?'Last backup: '+E(new Date(b).toLocaleDateString('en-GB',{day:'numeric',month:'long'}))+'.':'No backup yet.'}${nw?` ${nw} not backed up.`:''}</p>
+<p class="sync">These never go into the boat app. ${b?'Last backup: '+E(new Date(b).toLocaleDateString('en-GB',{day:'numeric',month:'long'}))+'.':'No backup yet.'}${nw?` ${nw} not backed up.`:''}</p>
 <div class="two"><button class="chip" data-a="backup">Save backup</button><label class="chip">Restore<input type="file" id="restore" accept=".txt,.json,text/plain,application/json"></label></div>`}
 
 /* ---- saving ---- */
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const plain=e=>{const{sent,why,ts,again,force,...r}=e;return r};
-// Send everything that is new or changed. Reads the boat app's records fresh each time.
-const flush=()=>{read();B.load();if(B.ready()){let ch=false;for(const k in S){const e=S[k];if(!T[e.type]||e.type==='house')continue;if(e.sent&&!e.dirty){if(e.date>=shift(today(),-60))B.mark({...e,id:k});continue}
-const was=e.why,r=B.send({...e,id:k});if(r==='ok'){delete e.why;delete e.dirty;e.sent=plain(e);ch=true}else{e.why=r;ch||=was!==r}}
-try{B.flush();if(ch)keep()}catch(x){read();B.load();toast('This device is out of storage space. The entry is kept here but is not in the boat app.')}
-const lim=shift(today(),-60);lost=all().filter(e=>e.sent&&!e.dirty&&e.date>=lim&&!B.find(e))}else lost=[];
-H=B.ready()?B.hist(shift(today(),-120)):[];learnLists();draw()};
-const put=(k,e)=>{read();if(e){S[k]=e;try{keep()}catch{return toast('This device is out of storage space. Nothing was saved.')}}
-else{const o=S[k];if(o?.sent){B.load();if(B.drop({...o,id:k})==='lock'){draw();return toast('This period is locked in the boat app, so it was not deleted.')}B.flush()}delete S[k];keep()}flush()};
-const commit=(e,k)=>{const n={...e,ts:e.ts||Date.now()};delete n.id;put(k,n)};
+const flush=()=>{read();draw()};
+const put=(k,e)=>{read();if(e)S[k]=e;else delete S[k];try{keep()}catch{read();return toast('This device is out of storage space. Nothing was saved.')}draw()};
+// Keep is where the day's note lives. cp marks an entry that is already in it.
+const noteText=a=>short(D)+'\n'+[...a].sort((x,y)=>(x.ts||0)-(y.ts||0)).map(kline).join('\n');
+const sendBox=d=>{if(!d.length)return'';const n=d.filter(e=>!e.cp).length,old=d.length-n;
+if(!n)return'<div class="send"><p>This day is in Keep. Nothing new to send.</p><button class="ghost" data-a="copy" data-v="all">Copy the whole day again</button></div>';
+if(old)return`<div class="send"><p>${n} new since you sent this day. Paste ${n>1?'them':'it'} into the same Keep note.</p><button data-a="copy" data-v="new">Copy ${n} new ${n>1?'lines':'line'}</button><button class="ghost" data-a="copy" data-v="all">Copy the whole day</button></div>`;
+return`<div class="send">${navigator.share?'<button data-a="share">Send to Keep</button><button class="ghost" data-a="copy" data-v="all">Copy as Keep note</button>':'<button data-a="copy" data-v="all">Copy as Keep note</button>'}</div>`};
+const mark=ids=>{read();for(const i of ids)if(S[i])S[i].cp=1;try{keep()}catch{}draw()};
+const day=()=>all().filter(e=>e.date===D);
+const commit=(e,k)=>{const n={...e,ts:e.ts||Date.now()};delete n.id;delete n.cp;put(k,n)};
 const toast=(m,b,fn)=>{clearTimeout(tt);const t=$('toast');t.innerHTML=`<span>${E(m)}</span>${b?`<button>${E(b)}</button>`:''}`;t.hidden=false;if(b)t.querySelector('button').onclick=()=>{t.hidden=true;fn()};tt=setTimeout(()=>t.hidden=true,b?6000:2500)};
 const store=(e,done)=>{const k=e.type==='attendance'?'att-'+e.date:id();const w=words(e);
 const go=x=>{commit({...e,...x},k);try{navigator.vibrate?.(25)}catch{}toast('Saved: '+w[0]+(e.amount?' '+inr(e.amount):''),'Undo',()=>put(k,null));done?.()};
-if(e.type!=='attendance'&&known().some(x=>x.date===e.date&&sig(x)===sig(e)))toast(w[0]+' '+inr(e.amount)+' is already saved for '+short(e.date)+'.','Add again',()=>go({again:true}));else go()};
+if(e.type!=='attendance'&&known().some(x=>x.date===e.date&&sig(x)===sig(e)))toast(w[0]+' '+inr(e.amount)+' is already saved for '+short(e.date)+'.','Add again',()=>go());else go()};
 const save=()=>{const m=missing(F);if(m){toast(m);return}const e=make(F);
 if(F.id){const old=S[F.id]||F.src,k=F.id;
-if(e.type==='attendance'&&e.date!==old.date){put(k,null);commit(e,'att-'+e.date)}else commit({...e,ts:old.ts,...(old.sent?{sent:old.sent,dirty:true}:{}),...(old.again?{again:true}:{})},k);
-toast('Changed: '+words(e)[0]);close();return}
+if(e.type==='attendance'&&e.date!==old.date){put(k,null);commit(e,'att-'+e.date)}else commit({...e,ts:old.ts,},k);
+toast('Changed: '+words(e)[0]+(old.cp?'. Remove the old line in your Keep note.':''));close();return}
 const t=F.type,day=F.date;store(e,()=>{const ar=F.v.area;if(t==='expense'||t==='advance'||ar==='Ghar Kharcha'){F=blank(t,ar);F.date=day;D=day;form();document.querySelector('#form .fs').scrollTop=0;draw()}else{D=day;close()}})};
 
 /* ---- backup of everything in the tap log ---- */
@@ -430,12 +342,12 @@ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);done('Backup saved in Downloads.')};
 // Restore only adds what is missing. It never changes or removes an entry that is here.
 const restore=async f=>{let d;try{d=JSON.parse(await f.text())}catch{}if(d?.app!=='boat-tap-log'||!d.entries)return toast('This is not a tap log backup file.');
-read();let n=0;for(const[k,e]of Object.entries(d.entries))if(!S[k]&&e&&T[e.type]&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&/^[\w-]{1,60}$/.test(k)){S[k]=e;n++}
-for(const x of Array.isArray(d.names)?d.names:[])if(x&&x.list&&x.name&&!names.some(y=>y.list===x.list&&y.name===x.name))names.push({list:String(x.list),name:String(x.name)});
-try{keep();LS.setItem('taplog_names',JSON.stringify(names))}catch{return toast('This device is out of storage space. Nothing was restored.')}flush();toast(n?n+(n>1?' entries':' entry')+' restored.':'Everything in this backup is already here.')};
+read();let n=0,nn=0;for(const[k,e]of Object.entries(d.entries))if(!S[k]&&e&&T[e.type]&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&/^[\w-]{1,60}$/.test(k)){S[k]=e;n++}
+for(const x of Array.isArray(d.names)?d.names:[])if(x&&x.list&&x.name&&!names.some(y=>y.list===x.list&&y.name===x.name))nn+=names.push({list:String(x.list),name:String(x.name)})&&1;
+try{keep();LS.setItem('taplog_names',JSON.stringify(names))}catch{return toast('This device is out of storage space. Nothing was restored.')}flush();toast(n?n+(n>1?' entries':' entry')+' restored.':nn?nn+' names loaded.':'Everything in this file is already here.')};
 document.addEventListener('change',e=>{if(e.target.id==='restore'&&e.target.files[0])restore(e.target.files[0])});
 /* ---- copying: three ways, so it also works where the browser blocks the first ---- */
-const copyText=async s=>{const ok=()=>toast('Copied. Paste it in Google Keep.');
+const copyText=async(s,then)=>{const ok=()=>{then();toast('Copied. Paste it in Google Keep.')};
 try{await navigator.clipboard.writeText(s);return ok()}catch{}
 const b=document.createElement('div');b.id='copybox';b.innerHTML='<div><p>Press and hold the text, then tap Copy.</p><textarea readonly aria-label="Note text"></textarea><button data-a="copyclose">Close</button></div>';document.body.append(b);
 const t=b.querySelector('textarea');t.value=s;t.focus();t.select();t.setSelectionRange(0,s.length);let done=false;try{done=document.execCommand('copy')}catch{}if(done){b.remove();ok()}};
@@ -470,10 +382,9 @@ else if(a==='area'){MA=v;draw()}
 else if(a==='backup')backup();
 else if(a==='copyinfo')toast('Open raqueeb-solkar.github.io/Al-Ahmed-Fishing-Boat/tap.html in Chrome.');
 else if(a==='copyclose')$('copybox')?.remove();
-else if(a==='app')location.href='./';
-else if(a==='back'){read();for(const e of lost)if(S[e.id]){delete S[e.id].sent}keep();const n=lost.length;flush();toast(n+' put back in the boat app.')}
-else if(a==='force'){read();if(S[v]){S[v].force=true;keep()}flush()}
-else if(a==='copy'){const s=short(D)+'\n'+known().filter(e=>e.date===D).reverse().map(kline).join('\n');copyText(s)}
+else if(a==='goto'){D=v;picked=true;draw();scrollTo(0,0)}
+else if(a==='share'){const x=day();navigator.share({text:noteText(x)}).then(()=>{mark(x.map(e=>e.id));toast('Sent. Check that the note is in Keep.')},e=>{if(e.name!=='AbortError')toast('Sharing did not work. Use Copy as Keep note.')})}
+else if(a==='copy'){const x=day().filter(e=>v==='all'||!e.cp),s=v==='new'?noteText(x).split('\n').slice(1).join('\n'):noteText(x);copyText(s,()=>mark(x.map(e=>e.id)))}
 else if(F){
 if(a==='pick')pick(k,v);
 else if(a==='more')more[v]=true;
@@ -484,13 +395,13 @@ else if(a==='amt'){F.n[F.cur]=v;F.fresh=true}
 else if(a==='key')press(v);
 else if(a==='fday'){const n=shift(F.date,+v);if(n<=today())F.date=n}
 else if(a==='save')return save();
-else if(a==='del'){const e=F.src,i=F.id;put(i,null);close();return toast('Deleted: '+words(e)[0],'Undo',()=>{const{id:_,sent,why,dirty,...r}=e;put(i,{...r,again:true})})}
+else if(a==='del'){const e=F.src,i=F.id;put(i,null);close();return toast('Deleted: '+words(e)[0]+(e.cp?'. Remove it in Keep too.':''),'Undo',()=>{const{id:_,...r}=e;put(i,r)})}
 form()}});
 document.addEventListener('input',e=>{if(e.target.id==='newname')F.text=e.target.value});
 document.addEventListener('keydown',e=>{if(!F||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.id==='newname'){if(e.key==='Enter')addname();return}
 if(e.key==='Escape')return close();if(!nums(F).length)return;const m={Backspace:'⌫'}[e.key]||e.key;if(/^[\d+.⌫]$/.test(m)){e.preventDefault();press(m);form()}else if(e.key==='Enter'&&!e.target.closest?.('[data-a]')){e.preventDefault();save()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!picked&&!F&&D!==today()){D=today();froze=false}flush()});
-addEventListener('storage',e=>{if(/^(aafb_|taplog_)/.test(e.key||''))flush()});
+addEventListener('storage',e=>{if(/^taplog_/.test(e.key||''))flush()});
 
 $('tiles').innerHTML=['expense','sale','advance','received','attendance'].map(k=>`<button class="tile t-${k}${k==='attendance'?' wide':''}" data-a="open" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${T[k].i}</svg><span>${T[k].n}</span></button>`).join('')+'<button class="tile wide ghar" data-a="open" data-v="house" data-k="Ghar Kharcha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/></svg><span>Ghar Kharcha</span></button>';
 flush();navigator.storage?.persist?.().catch?.(()=>{});
