@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aafb-v10';
+const CACHE_NAME = 'aafb-v11';
 const ASSETS = [
   '/Al-Ahmed-Fishing-Boat/',
   '/Al-Ahmed-Fishing-Boat/index.html',
