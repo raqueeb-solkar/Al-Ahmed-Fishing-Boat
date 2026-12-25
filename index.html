@@ -738,7 +738,12 @@
   .header-sub { font-size: 14px; letter-spacing: 0; }
 
   /* ---- sea sounds ---- */
-  #sound-btn { margin-left: auto; flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--muted); cursor: pointer; }
+  /* ---- falling snow ---- */
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99999; }
+  #snow-btn.on { color: #dff1ff; background: var(--teal); }
+  @media print { #snow { display: none; } }
+  #snow-btn { margin-left: auto; }
+  #sound-btn, #snow-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 8px; color: var(--muted); cursor: pointer; }
   #sound-btn.on { color: var(--gold); }
   #sound-btn .snd-w, #sound-btn.on .snd-x { display: none; }
   #sound-btn.on .snd-w { display: inline; }
@@ -993,6 +998,7 @@
     <div class="header-title">Al Ahmed Fishing Boat</div>
     <div class="header-sub">Fleet records and crew shares</div>
   </div>
+  <button id="snow-btn" type="button" onclick="snowToggle()" aria-pressed="false" aria-label="Falling snow" title="Falling snow"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.800 4.500L12 6.700l2.200-2.200M9.800 19.500l2.200-2.200 2.200 2.200M4 11l3-.8-.8-3M20 13l-3 .8.8 3M4 13l3 .8-.8 3M20 11l-3-.8.8-3"/></svg></button>
   <button id="sound-btn" type="button" onclick="sndPanel()" aria-expanded="false" aria-controls="sound-panel" title="Music and sea sounds"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="snd-w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="snd-x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
 </div>
 
@@ -10806,6 +10812,54 @@ document.addEventListener('focusout', function() { clearTimeout(_sndTypeT); _snd
 // silent whenever the app is not on the screen
 document.addEventListener('visibilitychange', function() { if (_snd) { if (document.hidden) _snd.ctx.suspend(); else _snd.ctx.resume(); } });
 sndShow();
+</script>
+<script>
+// ===== FALLING SNOW ===== decoration only: touches pass through it, and the choice stays on this phone (aafb_snow)
+let _snow = null;
+function snowStart() {
+  if (_snow) return;
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+  const dot = document.createElement('canvas'); dot.width = dot.height = 32;                 // one soft flake, drawn many times
+  const d = dot.getContext('2d'), g = d.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.45, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)'); d.fillStyle = g; d.fillRect(0, 0, 32, 32);
+  const s = _snow = { cv: cv, W: 0, H: 0, raf: 0, last: 0, t: 0, calm: 1, stopping: false, flakes: [] };
+  s.size = function() {
+    const r = Math.min(2, window.devicePixelRatio || 1); s.W = window.innerWidth; s.H = window.innerHeight; cv.width = s.W * r; cv.height = s.H * r; c.setTransform(r, 0, 0, r, 0, 0);
+    const n = Math.round(Math.min(130, 40 + s.W * s.H / 9000));
+    while (s.flakes.length < n) { const z = Math.random(); s.flakes.push({ x: Math.random(), y: -Math.random() * s.H, z: z, r: 1.6 + z * z * 4.2, v: 22 + z * 48, a: 0.35 + z * 0.5, p: Math.random() * 6.3, w: 8 + Math.random() * 16, q: Math.random() }); }
+    s.flakes.length = n;
+  };
+  s.draw = function(now) {
+    s.raf = requestAnimationFrame(s.draw);
+    if (now - s.last < 30) return;                                                            // about 30 frames a second is enough and saves battery
+    const dt = Math.min(0.1, (now - s.last) / 1000 || 0.03); s.last = now; s.t += dt;
+    const typing = document.activeElement && sndIsField(document.activeElement) && document.activeElement.id !== 'lock-input';
+    s.calm += ((typing ? 0.3 : 1) - s.calm) * Math.min(1, dt * 1.5);                          // thins out while you fill in a form
+    c.clearRect(0, 0, s.W, s.H); let live = 0;
+    const wind = Math.sin(s.t * 0.13) * 14;
+    s.flakes.forEach(function(f) {
+      f.y += f.v * dt; f.x += wind * (0.4 + f.z) * dt / s.W;
+      if (f.y > s.H + 8) { if (s.stopping) return; f.y = -10; f.x = Math.random(); }
+      if (s.stopping && f.y < 0) { f.y = s.H + 99; return; }
+      live++;
+      const a = f.a * Math.max(0, Math.min(1, (s.calm - f.q) * 5 + 1)) * (s.calm > 0.95 ? 1 : 0.6 + 0.4 * s.calm); if (a < 0.02) return;
+      const x = ((f.x % 1 + 1) % 1) * (s.W + 20) - 10 + Math.sin(s.t * 0.8 + f.p) * f.w;
+      c.globalAlpha = a; c.drawImage(dot, x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+    });
+    if (s.stopping && !live) snowEnd();
+  };
+  s.size(); s.raf = requestAnimationFrame(s.draw);
+}
+function snowEnd() { if (!_snow) return; cancelAnimationFrame(_snow.raf); _snow.cv.remove(); _snow = null; }
+function snowShow(on) { const b = document.getElementById('snow-btn'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+function snowToggle() {
+  const on = !document.getElementById('snow-btn').classList.contains('on');
+  try { localStorage.setItem('aafb_snow', on ? '1' : '0'); } catch (e) {}
+  snowShow(on);
+  if (on) { if (_snow) _snow.stopping = false; else snowStart(); } else if (_snow) _snow.stopping = true;     // the last flakes finish falling
+}
+window.addEventListener('resize', function() { if (_snow && (window.innerWidth !== _snow.W || window.innerHeight > _snow.H)) _snow.size(); });
+document.addEventListener('visibilitychange', function() { if (!_snow) return; cancelAnimationFrame(_snow.raf); if (!document.hidden) { _snow.last = performance.now(); _snow.raf = requestAnimationFrame(_snow.draw); } });
+try { if (localStorage.getItem('aafb_snow') === '1') { snowShow(true); snowStart(); } } catch (e) {}
 </script>
 </body>
 </html>
