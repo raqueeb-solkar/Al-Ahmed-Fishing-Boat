@@ -42,6 +42,7 @@ h2{font-size:18px;font-weight:700;line-height:1.2;margin-bottom:8px}
 .tile svg{width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tile:active,.chip:active,.keys button:active{transform:scale(.96)}
 .t-expense{background:var(--red)}.t-sale{background:var(--sea)}.t-advance{background:var(--yel);color:#2b2000}.t-received{background:var(--blue)}
+.tile.ghar{background:light-dark(#8c2f5c,#7a2950);color:#fff}
 .wide{grid-column:1/-1;height:72px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;background:var(--ink);color:var(--bg)}
 .minor{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .minor button{min-height:52px;border-radius:14px;background:var(--chip);font-weight:600;font-size:16px;line-height:1.15;padding:6px}
@@ -60,6 +61,11 @@ h2{font-size:18px;font-weight:700;line-height:1.2;margin-bottom:8px}
 .row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);min-height:52px;align-items:center}
 .row b{font-weight:600;font-size:17px;line-height:1.2}.row small{display:block;font-size:14px;color:var(--soft)}
 .row .amt{font-weight:700;font-size:18px;white-space:nowrap;text-align:right}
+.bar{padding:7px 0}.bar div{display:flex;justify-content:space-between;gap:12px;font-weight:600}.bar i{display:block;height:8px;border-radius:4px;background:light-dark(#8c2f5c,#d8739f);margin-top:3px;min-width:4px}
+.big{font-size:32px;font-weight:700;line-height:1.1}
+#month .chip{min-height:44px;padding:4px 12px;font-size:15px}
+.two{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}
+.two label{cursor:pointer;display:inline-flex;align-items:center}.two input{position:absolute;opacity:0;width:1px;height:1px}.two label:focus-within{outline:3px solid var(--yel)}
 .empty{padding:10px 0 14px;color:var(--soft)}
 .miss{padding:10px 0;border-top:1px solid var(--line)}
 .miss p{font-size:15px;color:var(--soft);margin-bottom:6px}
@@ -119,7 +125,7 @@ h2{font-size:18px;font-weight:700;line-height:1.2;margin-bottom:8px}
     </div>
     <section id="form" hidden aria-label="New entry"></section>
   </div>
-  <div style="display:grid;gap:22px;align-content:start"><section class="note" id="note"></section><section class="note" id="due" hidden></section></div>
+  <div style="display:grid;gap:22px;align-content:start"><section class="note" id="note"></section><section class="note" id="due" hidden></section><section class="note" id="month" hidden></section></div>
 </main>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -231,13 +237,15 @@ mode:['Cash','G Pay','UPI','Bank Transfer','Credit Card','Udhaar'],
 reason:['Vimal','Recharge','Electricity Bill','Squid Purchase','Share Settlement'],
 item:['Gloves'],
 retailer:[],
+'what:Ghar Kharcha':['Grocery','Milk','Vegetables','Fish / Meat','Gas Cylinder','Electricity','Medicine','School Fees','Mobile / Internet','Water','Rent','Clothes','House Help','Repair','Guests'],
 'what:House Construction':['Cement','Labour','Material','Petrol','Cold Drink','Transport'],
 'what:Maintenance':['Engine repair','Net repair','Boat repair','Spare parts','Painting','Labour'],
 'what:Investment':['Boat','Engine','Net','Tractor'],
 'what:Personal':['Grocery','Medicine','Recharge','Electricity Bill','Petrol','Travel'],
 season:['Tarli','Squid'],
 gear:[]};
-const TOP={cat:10,fish:4,supplier:4,agent:4,person:9,present:15,gear:8,retailer:4};
+const AREAS=['Ghar Kharcha','Personal','House Construction','Investment','Maintenance'];
+const TOP={what:7,cat:10,fish:4,supplier:4,agent:4,person:9,present:15,gear:8,retailer:4};
 const FIX=['trips','kind','mode','season','area','gear','paagi','provider'];
 const AMT={'advance:':[500,1000,2000,3000,5000],'received:':[50000,25000,20000,100000,10000],'tpay:':[2000,1000,500],'expense:':[100,200,500,1000]};
 const buy=f=>known().find(e=>e.type==='sale'&&e.kind==='Supplier'&&e.fish===f)?.supplier;
@@ -379,7 +387,19 @@ ${miss.length?`<div class="miss"><p>Not entered for this day</p><div class="chip
 <p class="sync">${(n=>n?n+(n>1?" entries":" entry")+" waiting to go into the boat app.":A.some(e=>e.sent)?"Everything is in the boat app on this device. Open the boat app and tap Save to update Google Drive.":"Entries go into the boat app on this device as you save them.")(A.filter(e=>!e.sent&&e.type!=="house").length)}</p>`;
 const u=A.filter(e=>e.mode==='Udhaar'&&(e.type==='expense'||e.type==='house'));$('due').hidden=!u.length;
 $('due').innerHTML=u.length?`<div class="nh"><h2>Udhaar to pay</h2><h2>${E(inr(u.reduce((a,e)=>a+(e.amount||0),0)))}</h2></div><p class="empty" style="padding:0 0 10px">When you have paid, tap it and change the payment type.</p>${u.slice(0,30).map(e=>`<button class="row" data-a="edit" data-v="${E(e.id)}"><span><b>${E(words(e)[0])}</b><small>${E(short(e.date))}${e.enote?', '+E(e.enote):''}${e.type==='house'?', '+E(e.area):''}</small></span><span class="amt">${E(inr(e.amount))}</span></button>`).join('')}`:'';
+month(A);
 if(!F)form()}
+let MA='Ghar Kharcha';
+function month(A){const h=A.filter(e=>e.type==='house'),box=$('month');box.hidden=false;
+const m=D.slice(0,7),p=shift(m+'-01',-1).slice(0,7),sum=a=>a.reduce((t,e)=>t+(e.amount||0),0),of=(x,mm)=>h.filter(e=>e.area===x&&e.date.slice(0,7)===mm);
+const now=of(MA,m),by={};for(const e of now)by[e.what]=(by[e.what]||0)+(e.amount||0);
+const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]),top=rows[0]?.[1]||1,nm=(x,o)=>dt(x+'-01').toLocaleDateString('en-GB',o),was=sum(of(MA,p)),ud=sum(now.filter(e=>e.mode==='Udhaar'));
+let b=0;try{b=+LS.getItem('taplog_backup')||0}catch{}const nw=h.filter(e=>(e.ts||0)>b).length;
+box.innerHTML=`<h2>${E(nm(m,{month:'long',year:'numeric'}))}</h2><div class="chips" style="margin-bottom:12px">${AREAS.map(x=>`<button class="chip" data-a="area" data-v="${E(x)}" aria-pressed="${x===MA}">${E(x)}</button>`).join('')}</div>
+<p class="big">${E(inr(sum(now)))}</p><p style="color:var(--soft);font-size:15px;margin-bottom:6px">${E(nm(p,{month:'long'}))}: ${E(inr(was))}${ud?'. Udhaar not paid yet: '+E(inr(ud)):''}</p>
+${rows.map(([k,v])=>`<div class="bar"><div><span>${E(k)}</span><span>${E(inr(v))}</span></div><i style="width:${Math.max(2,v/top*100)}%"></i></div>`).join('')||'<p class="empty">Nothing entered for this month yet.</p>'}
+<p class="sync">These entries are only on this device and never go into the boat app. ${b?'Last backup: '+E(new Date(b).toLocaleDateString('en-GB',{day:'numeric',month:'long'}))+'.':'No backup yet.'}${nw?` ${nw} not backed up.`:''}</p>
+<div class="two"><button class="chip" data-a="backup">Save backup</button><label class="chip">Restore<input type="file" id="restore" accept=".txt,.json,text/plain,application/json"></label></div>`}
 
 /* ---- saving ---- */
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -401,8 +421,19 @@ const save=()=>{const m=missing(F);if(m){toast(m);return}const e=make(F);
 if(F.id){const old=S[F.id]||F.src,k=F.id;
 if(e.type==='attendance'&&e.date!==old.date){put(k,null);commit(e,'att-'+e.date)}else commit({...e,ts:old.ts,...(old.sent?{sent:old.sent,dirty:true}:{}),...(old.again?{again:true}:{})},k);
 toast('Changed: '+words(e)[0]);close();return}
-const t=F.type,day=F.date;store(e,()=>{if(t==='expense'||t==='advance'){F=blank(t);F.date=day;D=day;form();document.querySelector('#form .fs').scrollTop=0;draw()}else{D=day;close()}})};
+const t=F.type,day=F.date;store(e,()=>{const ar=F.v.area;if(t==='expense'||t==='advance'||ar==='Ghar Kharcha'){F=blank(t,ar);F.date=day;D=day;form();document.querySelector('#form .fs').scrollTop=0;draw()}else{D=day;close()}})};
 
+/* ---- backup of everything in the tap log ---- */
+const backup=async()=>{read();const f=new File([JSON.stringify({app:'boat-tap-log',v:1,saved:Date.now(),entries:S,names})],'tap-log-backup-'+today()+'.txt',{type:'text/plain'});
+const done=m=>{try{LS.setItem('taplog_backup',String(Date.now()))}catch{}toast(m);draw()};
+if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:f.name});return done('Backup shared.')}catch(x){if(x.name==='AbortError')return toast('Backup cancelled.')}}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);done('Backup saved in Downloads.')};
+// Restore only adds what is missing. It never changes or removes an entry that is here.
+const restore=async f=>{let d;try{d=JSON.parse(await f.text())}catch{}if(d?.app!=='boat-tap-log'||!d.entries)return toast('This is not a tap log backup file.');
+read();let n=0;for(const[k,e]of Object.entries(d.entries))if(!S[k]&&e&&T[e.type]&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&/^[\w-]{1,60}$/.test(k)){S[k]=e;n++}
+for(const x of Array.isArray(d.names)?d.names:[])if(x&&x.list&&x.name&&!names.some(y=>y.list===x.list&&y.name===x.name))names.push({list:String(x.list),name:String(x.name)});
+try{keep();LS.setItem('taplog_names',JSON.stringify(names))}catch{return toast('This device is out of storage space. Nothing was restored.')}flush();toast(n?n+(n>1?' entries':' entry')+' restored.':'Everything in this backup is already here.')};
+document.addEventListener('change',e=>{if(e.target.id==='restore'&&e.target.files[0])restore(e.target.files[0])});
 /* ---- copying: three ways, so it also works where the browser blocks the first ---- */
 const copyText=async s=>{const ok=()=>toast('Copied. Paste it in Google Keep.');
 try{await navigator.clipboard.writeText(s);return ok()}catch{}
@@ -435,6 +466,8 @@ else if(a==='miss'){open(k);if(v){pick('cat',v);form()}}
 else if(a==='edit'){const e=all().find(x=>x.id===v);if(e)open(e.type,e)}
 else if(a==='close')close();
 else if(a==='fast')store({...fast[+v],date:D});
+else if(a==='area'){MA=v;draw()}
+else if(a==='backup')backup();
 else if(a==='copyinfo')toast('Open raqueeb-solkar.github.io/Al-Ahmed-Fishing-Boat/tap.html in Chrome.');
 else if(a==='copyclose')$('copybox')?.remove();
 else if(a==='app')location.href='./';
@@ -459,7 +492,7 @@ if(e.key==='Escape')return close();if(!nums(F).length)return;const m={Backspace:
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!picked&&!F&&D!==today()){D=today();froze=false}flush()});
 addEventListener('storage',e=>{if(/^(aafb_|taplog_)/.test(e.key||''))flush()});
 
-$('tiles').innerHTML=['expense','sale','advance','received','attendance'].map(k=>`<button class="tile t-${k}${k==='attendance'?' wide':''}" data-a="open" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${T[k].i}</svg><span>${T[k].n}</span></button>`).join('');
+$('tiles').innerHTML=['expense','sale','advance','received','attendance'].map(k=>`<button class="tile t-${k}${k==='attendance'?' wide':''}" data-a="open" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${T[k].i}</svg><span>${T[k].n}</span></button>`).join('')+'<button class="tile wide ghar" data-a="open" data-v="house" data-k="Ghar Kharcha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/></svg><span>Ghar Kharcha</span></button>';
 flush();navigator.storage?.persist?.().catch?.(()=>{});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
