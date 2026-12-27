@@ -1014,6 +1014,7 @@
   <button class="nav-btn" onclick="showPage(6)"><svg class="nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2Z"/><path d="M5 18a2 2 0 0 1 2-2h11"/><line x1="9" y1="8" x2="14" y2="8"/></svg>Credit Tracking</button>
   <button class="nav-btn" onclick="showPage(7)"><svg class="nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="11" height="8"/><path d="M13 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg>Tractor Trips</button>
   <button class="nav-btn" onclick="showPage(8)"><svg class="nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>Agent Commission</button>
+  <button class="nav-btn" onclick="showPage(14)"><svg class="nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/></svg> Ghar Kharcha</button>
 </nav>
 
 <!-- SYNC BAR -->
@@ -1882,6 +1883,46 @@
   <div class="card">
     <div class="section-header"><div class="card-title" style="margin-bottom:0;">All entries</div><div id="mt-count" style="font-size:12px;color:var(--muted);"></div></div>
     <div class="table-wrap"><table><thead><tr><th>Date</th><th>Boat / asset</th><th>Work</th><th style="text-align:right">Cost</th><th>Paid to</th><th>Notes</th><th>Next due</th><th></th></tr></thead><tbody id="mt-tbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- GHAR KHARCHA: household spending. Tracking only, no link to shares or any boat record. -->
+<div class="page" id="page14">
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/></svg> Ghar Kharcha</div>
+
+  <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;">
+    <button class="btn btn-sm hc-btn" onclick="gkMonth(-1)" aria-label="Previous month" style="min-width:48px;min-height:44px;font-size:18px;">&#8249;</button>
+    <div style="text-align:center;"><div id="gk-month" style="font-size:20px;font-weight:700;color:var(--white);"></div></div>
+    <button class="btn btn-sm hc-btn" id="gk-next" onclick="gkMonth(1)" aria-label="Next month" style="min-width:48px;min-height:44px;font-size:18px;">&#8250;</button>
+  </div>
+  <div class="stats-grid" id="gk-stats" style="margin-bottom:16px;"></div>
+
+  <div class="card">
+    <div class="card-title" id="gk-form-title">Add ghar kharcha</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:14px;">
+      For household spending only. It <strong style="color:var(--text);">never changes shares</strong>, boat expenses, advances or any payment.
+    </div>
+    <div class="form-row" style="align-items:flex-end;">
+      <div class="form-group"><label for="gk-date">Date</label><input type="date" id="gk-date"></div>
+      <div class="form-group"><label for="gk-item">What for (choose or type)</label><input type="text" id="gk-item" list="gk-items" maxlength="40" placeholder="e.g. Grocery" autocomplete="off"><datalist id="gk-items"></datalist></div>
+      <div class="form-group"><label for="gk-amount">Amount (₹)</label><input type="number" id="gk-amount" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+      <div class="form-group"><label for="gk-pay">Payment type</label><select id="gk-pay" style="padding:10px 12px;background:rgba(13,17,23,0.8);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;width:100%;"></select></div>
+      <div class="form-group"><label for="gk-note">Note (optional)</label><input type="text" id="gk-note" maxlength="120"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button class="btn btn-primary" id="gk-save-btn" onclick="gkSave()">+ Add</button>
+      <button class="btn btn-sm hc-btn" id="gk-cancel-btn" style="display:none;" onclick="gkResetForm()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="card" id="gk-due-card" style="display:none;"><div class="card-title">Udhaar to pay</div><div id="gk-due"></div></div>
+
+  <div class="card"><div class="card-title">Where the money went</div><div id="gk-by-item"></div></div>
+
+  <div class="card">
+    <div class="section-header"><div class="card-title" style="margin-bottom:0;">Entries this month</div><div id="gk-count" style="font-size:12px;color:var(--muted);"></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>What for</th><th style="text-align:right">Amount</th><th>Payment</th><th>Note</th><th></th></tr></thead><tbody id="gk-tbody"></tbody></table></div>
+    <div style="margin-top:12px;"><button class="btn btn-sm hc-btn" onclick="gkExportCSV()">Export this month (CSV)</button></div>
   </div>
 </div>
 
@@ -2800,6 +2841,14 @@ let maintenanceRecords = (function() {
 })();
 function saveMaint() { save(KEY_MAINT, maintenanceRecords); }
 
+// Ghar Kharcha (household spending). Kept in its own list; no share, expense or report reads it.
+const KEY_GHAR = 'aafb_ghar';
+let gharRecords = (function() {
+  try { const a = JSON.parse(localStorage.getItem(KEY_GHAR) || '[]'); return Array.isArray(a) ? a.filter(function(x) { return x && typeof x === 'object'; }) : []; }
+  catch (e) { return []; }
+})();   // [{id,date,item,amount,pay,note}]
+function saveGhar() { save(KEY_GHAR, gharRecords); }
+
 // Derived arrays used all over the app. They hold EVERYTHING (active + archived)
 // so history and reports stay complete. Mutated in place, never reassigned.
 const SHAREHOLDERS = [];
@@ -2957,13 +3006,14 @@ function showPage(n) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('page' + n).classList.add('active');
-  const _navBtn = document.querySelectorAll('.nav-btn')[n-1];
+  const _navBtn = document.querySelectorAll('.nav-btn')[n === 14 ? 8 : (n > 8 ? -1 : n-1)];   // pages 9-13 have no tab; Ghar Kharcha (14) is the last tab
   if (_navBtn) _navBtn.classList.add('active');
   if (n === 9) renderManager();
   if (n === 10) hcOnOpen();
   if (n === 11) cmpOnOpen();
   if (n === 12) renderLocks();
   if (n === 13) renderMaintenance();
+  if (n === 14) renderGhar();
   if (n === 1) renderP1Table();
   if (n === 2) renderP2Table();
   if (n === 3) renderSavedPeriods();
@@ -6791,6 +6841,123 @@ function renderLocks() {
 }
 setTimeout(lockUpdateBadge, 1300);
 
+// ===== GHAR KHARCHA (page 14) =====
+const GK_ITEMS = ['Grocery', 'Milk', 'Vegetables', 'Fish / Meat', 'Gas Cylinder', 'Electricity', 'Medicine', 'School Fees', 'Mobile / Internet', 'Water', 'Rent', 'Clothes', 'House Help', 'Repair', 'Guests'];
+const GK_PAY = ['Cash', 'G Pay', 'UPI', 'Bank Transfer', 'Credit Card', 'Udhaar'];
+let _gkEditId = null, _gkMonth = '';
+function gkToday() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function gkShift(m, n) { const p = m.split('-').map(Number), d = new Date(p[0], p[1] - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function gkName(m, o) { const p = m.split('-').map(Number); return new Date(p[0], p[1] - 1, 1).toLocaleDateString('en-GB', o || { month: 'long', year: 'numeric' }); }
+function gkAmt(r) { const n = Number(r.amount); return n > 0 ? n : 0; }
+function gkSum(a) { return Math.round(a.reduce(function(s, r) { return s + gkAmt(r); }, 0) * 100) / 100; }
+function gkList() { return gharRecords.filter(function(r) { return r && hcValidDate(r.date); }).sort(function(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.id || 0) - (a.id || 0); }); }
+function gkOf(m) { return gkList().filter(function(r) { return r.date.slice(0, 7) === m; }); }
+function gkMonth(n) { const t = gkShift(_gkMonth, n); if (t > gkToday().slice(0, 7)) return; _gkMonth = t; renderGhar(); }
+function gkResetForm() {
+  _gkEditId = null;
+  ['gk-item', 'gk-amount', 'gk-note'].forEach(function(id) { document.getElementById(id).value = ''; });
+  document.getElementById('gk-date').value = gkToday();
+  document.getElementById('gk-pay').value = 'Cash';
+  document.getElementById('gk-form-title').textContent = 'Add ghar kharcha';
+  document.getElementById('gk-save-btn').textContent = '+ Add';
+  document.getElementById('gk-cancel-btn').style.display = 'none';
+}
+function gkSave() {
+  const v = function(id) { return document.getElementById(id).value; };
+  const f = { date: v('gk-date'), item: v('gk-item').trim().replace(/\s+/g, ' '), amount: Math.round((parseFloat(v('gk-amount')) || 0) * 100) / 100, pay: v('gk-pay'), note: v('gk-note').trim() };
+  if (!hcValidDate(f.date)) { alert('Please select a date.'); return; }
+  if (f.date > gkToday()) { alert('The date cannot be in the future.'); return; }
+  if (!f.item) { alert('Please choose or type what it was for.'); return; }
+  if (f.amount <= 0) { alert('Please enter a valid amount.'); return; }
+  const same = GK_ITEMS.concat(gharRecords.map(function(r) { return String(r.item || ''); })).find(function(x) { return x.toLowerCase() === f.item.toLowerCase(); });
+  if (same) f.item = same;
+  if (_gkEditId !== null) {
+    const r = gharRecords.find(function(x) { return x.id === _gkEditId; });
+    if (!r) { gkResetForm(); return; }
+    Object.assign(r, f);
+  } else {
+    if (gharRecords.some(function(r) { return r.date === f.date && r.item === f.item && gkAmt(r) === f.amount; }) &&
+        !confirm(f.item + ' ' + fmt(f.amount) + ' is already saved for ' + fmtDate(f.date) + '. Add it again?')) return;
+    let id = Date.now(); while (gharRecords.some(function(r) { return r.id === id; })) id++;
+    gharRecords.push(Object.assign({ id: id }, f));
+  }
+  saveGhar();
+  const keepDate = _gkEditId === null ? f.date : '';
+  _gkMonth = f.date.slice(0, 7);
+  gkResetForm();
+  if (keepDate) document.getElementById('gk-date').value = keepDate;   // several items for one day
+  renderGhar();
+  showToast('\u2713 Saved: ' + f.item + ' ' + fmt(f.amount));
+}
+function gkEdit(id) {
+  const r = gharRecords.find(function(x) { return x.id === id; });
+  if (!r) return;
+  _gkEditId = id;
+  document.getElementById('gk-date').value = r.date;
+  document.getElementById('gk-item').value = r.item || '';
+  document.getElementById('gk-amount').value = r.amount;
+  document.getElementById('gk-pay').value = r.pay || '';
+  document.getElementById('gk-note').value = r.note || '';
+  document.getElementById('gk-form-title').textContent = 'Change entry';
+  document.getElementById('gk-save-btn').textContent = 'Save changes';
+  document.getElementById('gk-cancel-btn').style.display = '';
+  document.getElementById('gk-form-title').scrollIntoView({ block: 'center' });
+}
+function gkDelete(id) {
+  const r = gharRecords.find(function(x) { return x.id === id; });
+  if (!r || !confirm('Delete ' + r.item + ' ' + fmt(r.amount) + ' (' + fmtDate(r.date) + ')?')) return;
+  gharRecords = gharRecords.filter(function(x) { return x.id !== id; });
+  if (_gkEditId === id) gkResetForm();
+  saveGhar();
+  renderGhar();
+}
+function renderGhar() {
+  const form = document.getElementById('gk-date');
+  if (!form) return;
+  const now = gkToday().slice(0, 7);
+  if (!_gkMonth) _gkMonth = now;
+  if (!form.value) form.value = gkToday();
+  const pay = document.getElementById('gk-pay');
+  if (!pay.options.length) pay.innerHTML = '<option value="">Not set</option>' + GK_PAY.map(function(p) { return '<option' + (p === 'Cash' ? ' selected' : '') + '>' + p + '</option>'; }).join('');
+  const all = gkList(), names = GK_ITEMS.slice();
+  all.forEach(function(r) { if (r.item && names.indexOf(r.item) === -1) names.push(r.item); });
+  document.getElementById('gk-items').innerHTML = names.map(function(n) { return '<option value="' + escHtml(n) + '">'; }).join('');
+  const list = gkOf(_gkMonth), prev = gkShift(_gkMonth, -1), total = gkSum(list), due = all.filter(function(r) { return r.pay === 'Udhaar'; });
+  const year = _gkMonth.slice(0, 4);
+  document.getElementById('gk-month').textContent = gkName(_gkMonth);
+  document.getElementById('gk-next').disabled = _gkMonth >= now;
+  const stat = function(l, v, c) { return '<div class="stat-card"><div class="stat-label">' + escHtml(l) + '</div><div class="stat-value ' + (c || '') + '">' + fmt(v) + '</div></div>'; };
+  document.getElementById('gk-stats').innerHTML = stat(gkName(_gkMonth, { month: 'long' }) + ' total', total) + stat(gkName(prev, { month: 'long' }), gkSum(gkOf(prev))) +
+    stat('Year ' + year, gkSum(all.filter(function(r) { return r.date.slice(0, 4) === year; }))) + stat('Udhaar to pay', gkSum(due), due.length ? 'red' : '');
+  document.getElementById('gk-due-card').style.display = due.length ? '' : 'none';
+  document.getElementById('gk-due').innerHTML = due.map(function(r) {
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);"><span><strong>' + escHtml(r.item) + '</strong> <span style="color:var(--muted);font-size:12px;">' + escHtml(fmtDate(r.date)) + (r.note ? ', ' + escHtml(r.note) : '') +
+      '</span></span><span style="white-space:nowrap;">' + fmt(r.amount) + ' <button class="btn btn-sm hc-btn" onclick="gkEdit(' + Number(r.id) + ')">Change payment</button></span></div>';
+  }).join('');
+  const by = {};
+  list.forEach(function(r) { by[r.item] = (by[r.item] || 0) + gkAmt(r); });
+  const rows = Object.keys(by).map(function(k) { return [k, by[k]]; }).sort(function(a, b) { return b[1] - a[1]; }), top = rows.length ? rows[0][1] : 1;
+  document.getElementById('gk-by-item').innerHTML = rows.map(function(x) {
+    return '<div style="padding:7px 0;"><div style="display:flex;justify-content:space-between;gap:10px;"><span>' + escHtml(x[0]) + '</span><strong>' + fmt(x[1]) + ' <span style="color:var(--muted);font-weight:400;font-size:12px;">' + Math.round(x[1] / total * 100) + '%</span></strong></div>' +
+      '<div style="height:8px;border-radius:4px;margin-top:4px;background:var(--gold);width:' + Math.max(2, x[1] / top * 100) + '%;"></div></div>';
+  }).join('') || emptyPara('No ghar kharcha in ' + gkName(_gkMonth) + ' yet');
+  document.getElementById('gk-count').textContent = list.length + ' entr' + (list.length === 1 ? 'y' : 'ies') + ' \u00b7 ' + fmt(total);
+  document.getElementById('gk-tbody').innerHTML = list.length ? list.map(function(r) {
+    return '<tr><td><span class="badge badge-gold">' + escHtml(fmtDate(r.date)) + '</span></td><td><strong>' + escHtml(r.item) + '</strong></td><td style="text-align:right;">' + fmt(r.amount) + '</td><td>' + escHtml(r.pay || '\u2014') +
+      '</td><td style="color:var(--muted);white-space:normal;">' + escHtml(r.note || '') + '</td><td style="white-space:nowrap;"><button class="btn btn-edit btn-sm" aria-label="Change" onclick="gkEdit(' + Number(r.id) + ')">\u270e</button> <button class="btn btn-danger btn-sm" aria-label="Delete" onclick="gkDelete(' + Number(r.id) + ')">\u2715</button></td></tr>';
+  }).join('') : emptyRow(6, 'No entries for this month');
+}
+function gkExportCSV() {
+  const list = gkOf(_gkMonth);
+  if (!list.length) { alert('There are no entries for this month.'); return; }
+  const q = function(x) { return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; };
+  const lines = [['Date', 'What for', 'Amount (Rs)', 'Payment', 'Note'].map(q).join(',')];
+  list.slice().reverse().forEach(function(r) { lines.push([r.date, r.item, gkAmt(r), r.pay || '', r.note || ''].map(q).join(',')); });
+  const url = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' })), a = document.createElement('a');
+  a.href = url; a.download = 'Ghar-Kharcha-' + _gkMonth + '.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
 // ===== 🛠 MAINTENANCE TRACK =====
 // A tracker: what was repaired or serviced, on which boat / engine / net, what it cost, who did
 // the work and when the next service is due. It is for TRACKING ONLY — it never changes shares,
@@ -7702,7 +7869,8 @@ function getAllData() {
     agentPays,
     lists,
     periodLocks,
-    maintenanceRecords
+    maintenanceRecords,
+    gharRecords
   };
 }
 
@@ -7733,6 +7901,11 @@ function applyAllData(data) {
   save(KEY_TRACTORPAYS,  tractorPays);
   save(KEY_AGENTCOMM,    agentComms);
   save(KEY_AGENTPAYS,    agentPays);
+  if (Array.isArray(data.gharRecords)) {   // older backups have no ghar kharcha — keep the current entries
+    gharRecords = data.gharRecords.filter(function(x) { return x && typeof x === 'object'; });
+    saveGhar();
+    renderGhar();
+  }
   if (Array.isArray(data.maintenanceRecords)) {   // older backups have no maintenance records — keep the current ones
     maintenanceRecords = data.maintenanceRecords.filter(function(x) { return x && typeof x === 'object'; });
     saveMaint();
@@ -7914,7 +8087,8 @@ const BACKUP_SETS = [
   ['tractorPays', 'Tractor payments'],        ['agentComms', 'Agent commissions'],
   ['agentPays', 'Agent payments'],
   ['periodLocks', 'Locked periods'],
-  ['maintenanceRecords', 'Maintenance records']
+  ['maintenanceRecords', 'Maintenance records'],
+  ['gharRecords', 'Ghar Kharcha entries']
 ];
 
 function reloadApp() { setTimeout(function() { location.reload(); }, 900); }
@@ -10428,6 +10602,7 @@ function closeMoreSheet() {
     <button class="more-item" data-page="11" onclick="goPage(11)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16V9M11 16V5M15 16v-5M19 16V7"/></svg></span> Compare Two Periods</button>
     <button class="more-item" data-page="12" onclick="goPage(12)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span> Locked Periods<span class="more-badge" data-from="lock-badge"></span></button>
     <button class="more-item" data-page="13" onclick="goPage(13)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7.500l-3.200 3.200-3.500-3.500L16.500 4a5 5 0 0 0-6.300 6.300L4 16.500 7.500 20l6.200-6.200A5 5 0 0 0 20 7.500z"/></svg></span> Maintenance Track<span class="more-badge" data-from="mt-badge"></span></button>
+    <button class="more-item" data-page="14" onclick="goPage(14)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/></svg></span> Ghar Kharcha</button>
     </div>
 
     <div style="border-top:1px solid var(--border);margin:14px 0 12px;"></div>
