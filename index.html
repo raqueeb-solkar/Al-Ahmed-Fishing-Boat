@@ -1015,6 +1015,7 @@
   <button class="nav-btn" onclick="showPage(7)"><svg class="nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="11" height="8"/><path d="M13 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg>Tractor Trips</button>
   <button class="nav-btn" onclick="showPage(8)"><svg class="nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>Agent Commission</button>
   <button class="nav-btn" onclick="showPage(14)"><svg class="nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/></svg> Ghar Kharcha</button>
+  <button class="nav-btn" onclick="showPage(15)"><svg class="nav-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5H3zM3 10h18v5H3zM3 15h18v5H3zM9 5v5M15 5v5M6 10v5M12 10v5M18 10v5M9 15v5M15 15v5"/></svg> House Construction</button>
 </nav>
 
 <!-- SYNC BAR -->
@@ -1923,6 +1924,48 @@
     <div class="section-header"><div class="card-title" style="margin-bottom:0;">Entries this month</div><div id="gk-count" style="font-size:12px;color:var(--muted);"></div></div>
     <div class="table-wrap"><table><thead><tr><th>Date</th><th>What for</th><th style="text-align:right">Amount</th><th>Payment</th><th>Note</th><th></th></tr></thead><tbody id="gk-tbody"></tbody></table></div>
     <div style="margin-top:12px;"><button class="btn btn-sm hc-btn" onclick="gkExportCSV()">Export this month (CSV)</button></div>
+  </div>
+</div>
+
+<!-- HOUSE CONSTRUCTION: building work. Tracking only, no link to shares or any boat record. -->
+<div class="page" id="page15">
+  <div class="page-title"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5H3zM3 10h18v5H3zM3 15h18v5H3zM9 5v5M15 5v5M6 10v5M12 10v5M18 10v5M9 15v5M15 15v5"/></svg> House Construction</div>
+
+  <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;">
+    <button class="btn btn-sm hc-btn" onclick="hkMonth(-1)" aria-label="Previous month" style="min-width:48px;min-height:44px;font-size:18px;">&#8249;</button>
+    <div style="text-align:center;"><div id="hk-month" style="font-size:20px;font-weight:700;color:var(--white);"></div><button class="btn btn-sm hc-btn" id="hk-all" onclick="hkShowAll()" style="margin-top:6px;">Show all</button></div>
+    <button class="btn btn-sm hc-btn" id="hk-next" onclick="hkMonth(1)" aria-label="Next month" style="min-width:48px;min-height:44px;font-size:18px;">&#8250;</button>
+  </div>
+  <div class="stats-grid" id="hk-stats" style="margin-bottom:16px;"></div>
+
+  <div class="card">
+    <div class="card-title" id="hk-form-title">Add construction expense</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:14px;">
+      For building work on your house only. It <strong style="color:var(--text);">never changes shares</strong>, boat expenses, advances or any payment.
+    </div>
+    <div class="form-row" style="align-items:flex-end;">
+      <div class="form-group"><label for="hk-date">Date</label><input type="date" id="hk-date"></div>
+      <div class="form-group"><label for="hk-item">What for (choose or type)</label><input type="text" id="hk-item" list="hk-items" maxlength="40" placeholder="e.g. Cement" autocomplete="off"><datalist id="hk-items"></datalist></div>
+      <div class="form-group"><label for="hk-amount">Amount (₹)</label><input type="number" id="hk-amount" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+      <div class="form-group"><label for="hk-pay">Payment type</label><select id="hk-pay" style="padding:10px 12px;background:rgba(13,17,23,0.8);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;width:100%;"></select></div>
+      <div class="form-group"><label for="hk-to">Paid to (optional)</label><input type="text" id="hk-to" list="hk-people" maxlength="40" placeholder="e.g. mistri or shop" autocomplete="off"><datalist id="hk-people"></datalist></div>
+      <div class="form-group"><label for="hk-note">Note, bags or rate (optional)</label><input type="text" id="hk-note" maxlength="120"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+      <button class="btn btn-primary" id="hk-save-btn" onclick="hkSave()">+ Add</button>
+      <button class="btn btn-sm hc-btn" id="hk-cancel-btn" style="display:none;" onclick="hkResetForm()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="card" id="hk-due-card" style="display:none;"><div class="card-title">Udhaar to pay</div><div id="hk-due"></div></div>
+
+  <div class="card"><div class="card-title">Where the money went</div><div id="hk-by-item"></div></div>
+  <div class="card"><div class="card-title">Who was paid</div><div id="hk-by-to"></div></div>
+
+  <div class="card">
+    <div class="section-header"><div class="card-title" style="margin-bottom:0;">Entries</div><div id="hk-count" style="font-size:12px;color:var(--muted);"></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>What for</th><th style="text-align:right">Amount</th><th>Paid to</th><th>Payment</th><th>Note</th><th></th></tr></thead><tbody id="hk-tbody"></tbody></table></div>
+    <div style="margin-top:12px;"><button class="btn btn-sm hc-btn" onclick="hkExportCSV()">Export this list (CSV)</button></div>
   </div>
 </div>
 
@@ -2849,6 +2892,14 @@ let gharRecords = (function() {
 })();   // [{id,date,item,amount,pay,note}]
 function saveGhar() { save(KEY_GHAR, gharRecords); }
 
+// House Construction (building work). Same idea: its own list, read by nothing else.
+const KEY_HOUSE = 'aafb_house';
+let houseRecords = (function() {
+  try { const a = JSON.parse(localStorage.getItem(KEY_HOUSE) || '[]'); return Array.isArray(a) ? a.filter(function(x) { return x && typeof x === 'object'; }) : []; }
+  catch (e) { return []; }
+})();   // [{id,date,item,amount,to,pay,note}]
+function saveHouse() { save(KEY_HOUSE, houseRecords); }
+
 // Derived arrays used all over the app. They hold EVERYTHING (active + archived)
 // so history and reports stay complete. Mutated in place, never reassigned.
 const SHAREHOLDERS = [];
@@ -3006,7 +3057,7 @@ function showPage(n) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('page' + n).classList.add('active');
-  const _navBtn = document.querySelectorAll('.nav-btn')[n === 14 ? 8 : (n > 8 ? -1 : n-1)];   // pages 9-13 have no tab; Ghar Kharcha (14) is the last tab
+  const _navBtn = document.querySelectorAll('.nav-btn')[n >= 14 ? n-6 : (n > 8 ? -1 : n-1)];   // pages 9-13 have no tab; Ghar Kharcha (14) and House Construction (15) are the last tabs
   if (_navBtn) _navBtn.classList.add('active');
   if (n === 9) renderManager();
   if (n === 10) hcOnOpen();
@@ -3014,6 +3065,7 @@ function showPage(n) {
   if (n === 12) renderLocks();
   if (n === 13) renderMaintenance();
   if (n === 14) renderGhar();
+  if (n === 15) renderHouse();
   if (n === 1) renderP1Table();
   if (n === 2) renderP2Table();
   if (n === 3) renderSavedPeriods();
@@ -6958,6 +7010,129 @@ function gkExportCSV() {
   document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
 }
 
+// ===== HOUSE CONSTRUCTION (page 15), uses the small gk helpers above =====
+const HK_ITEMS = ['Cement', 'Ready Plaster', 'Chemical', 'Block', 'Steel', 'Sand', 'Granite', 'Granite fitting', 'Plaster work', 'Contractor', 'Electric', 'Plumbing', 'Tiles', 'Paint', 'Tools', 'Transport', 'Labour', 'Nashta', 'Cold Drink'];
+let _hkEditId = null, _hkMonth = '', _hkAll = true;
+function hkShowAll() { _hkAll = true; renderHouse(); }
+function hkView() { return _hkAll ? hkList() : hkOf(_hkMonth); }
+function hkList() { return houseRecords.filter(function(r) { return r && hcValidDate(r.date); }).sort(function(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.id || 0) - (a.id || 0); }); }
+function hkOf(m) { return hkList().filter(function(r) { return r.date.slice(0, 7) === m; }); }
+function hkMonth(n) { if (_hkAll) { _hkAll = false; _hkMonth = gkToday().slice(0, 7); n = 0; }   // first tap opens this month
+  const t = gkShift(_hkMonth, n); if (t > gkToday().slice(0, 7)) return; _hkMonth = t; renderHouse(); }
+function hkResetForm() {
+  _hkEditId = null;
+  ['hk-item', 'hk-amount', 'hk-to', 'hk-note'].forEach(function(id) { document.getElementById(id).value = ''; });
+  document.getElementById('hk-date').value = gkToday();
+  document.getElementById('hk-pay').value = 'Cash';
+  document.getElementById('hk-form-title').textContent = 'Add construction expense';
+  document.getElementById('hk-save-btn').textContent = '+ Add';
+  document.getElementById('hk-cancel-btn').style.display = 'none';
+}
+function hkSave() {
+  const v = function(id) { return document.getElementById(id).value; };
+  const f = { date: v('hk-date'), item: v('hk-item').trim().replace(/\s+/g, ' '), amount: Math.round((parseFloat(v('hk-amount')) || 0) * 100) / 100, to: v('hk-to').trim().replace(/\s+/g, ' '), pay: v('hk-pay'), note: v('hk-note').trim() };
+  if (!hcValidDate(f.date)) { alert('Please select a date.'); return; }
+  if (f.date > gkToday()) { alert('The date cannot be in the future.'); return; }
+  if (!f.item) { alert('Please choose or type what it was for.'); return; }
+  if (f.amount <= 0) { alert('Please enter a valid amount.'); return; }
+  const same = HK_ITEMS.concat(houseRecords.map(function(r) { return String(r.item || ''); })).find(function(x) { return x.toLowerCase() === f.item.toLowerCase(); });
+  if (same) f.item = same;
+  if (_hkEditId !== null) {
+    const r = houseRecords.find(function(x) { return x.id === _hkEditId; });
+    if (!r) { hkResetForm(); return; }
+    Object.assign(r, f);
+  } else {
+    if (houseRecords.some(function(r) { return r.date === f.date && r.item === f.item && gkAmt(r) === f.amount; }) &&
+        !confirm(f.item + ' ' + fmt(f.amount) + ' is already saved for ' + fmtDate(f.date) + '. Add it again?')) return;
+    let id = Date.now(); while (houseRecords.some(function(r) { return r.id === id; })) id++;
+    houseRecords.push(Object.assign({ id: id }, f));
+  }
+  saveHouse();
+  const keepDate = _hkEditId === null ? f.date : '';
+  _hkMonth = f.date.slice(0, 7);
+  hkResetForm();
+  if (keepDate) document.getElementById('hk-date').value = keepDate;   // several items for one day
+  renderHouse();
+  showToast('\u2713 Saved: ' + f.item + ' ' + fmt(f.amount));
+}
+function hkEdit(id) {
+  const r = houseRecords.find(function(x) { return x.id === id; });
+  if (!r) return;
+  _hkEditId = id;
+  document.getElementById('hk-date').value = r.date;
+  document.getElementById('hk-item').value = r.item || '';
+  document.getElementById('hk-amount').value = r.amount;
+  document.getElementById('hk-pay').value = r.pay || '';
+  document.getElementById('hk-to').value = r.to || '';
+  document.getElementById('hk-note').value = r.note || '';
+  document.getElementById('hk-form-title').textContent = 'Change entry';
+  document.getElementById('hk-save-btn').textContent = 'Save changes';
+  document.getElementById('hk-cancel-btn').style.display = '';
+  document.getElementById('hk-form-title').scrollIntoView({ block: 'center' });
+}
+function hkDelete(id) {
+  const r = houseRecords.find(function(x) { return x.id === id; });
+  if (!r || !confirm('Delete ' + r.item + ' ' + fmt(r.amount) + ' (' + fmtDate(r.date) + ')?')) return;
+  houseRecords = houseRecords.filter(function(x) { return x.id !== id; });
+  if (_hkEditId === id) hkResetForm();
+  saveHouse();
+  renderHouse();
+}
+function renderHouse() {
+  const form = document.getElementById('hk-date');
+  if (!form) return;
+  const now = gkToday().slice(0, 7);
+  if (!_hkMonth) _hkMonth = now;
+  if (!form.value) form.value = gkToday();
+  const pay = document.getElementById('hk-pay');
+  if (!pay.options.length) pay.innerHTML = '<option value="">Not set</option>' + GK_PAY.map(function(p) { return '<option' + (p === 'Cash' ? ' selected' : '') + '>' + p + '</option>'; }).join('');
+  const all = hkList(), names = HK_ITEMS.slice();
+  all.forEach(function(r) { if (r.item && names.indexOf(r.item) === -1) names.push(r.item); });
+  document.getElementById('hk-items').innerHTML = names.map(function(n) { return '<option value="' + escHtml(n) + '">'; }).join('');
+  const who = [];
+  all.forEach(function(r) { if (r.to && who.indexOf(r.to) === -1) who.push(r.to); });
+  document.getElementById('hk-people').innerHTML = who.map(function(n) { return '<option value="' + escHtml(n) + '">'; }).join('');
+  const list = hkView(), total = gkSum(list), due = all.filter(function(r) { return r.pay === 'Udhaar'; });
+  const year = _hkMonth.slice(0, 4);
+  document.getElementById('hk-month').textContent = _hkAll ? 'All time' : gkName(_hkMonth);
+  document.getElementById('hk-all').style.display = _hkAll ? 'none' : '';
+  document.getElementById('hk-next').disabled = _hkAll || _hkMonth >= now;
+  const stat = function(l, v, c) { return '<div class="stat-card"><div class="stat-label">' + escHtml(l) + '</div><div class="stat-value ' + (c || '') + '">' + fmt(v) + '</div></div>'; };
+  document.getElementById('hk-stats').innerHTML = stat('Total so far', gkSum(all)) + stat(gkName(_hkMonth, { month: 'long' }), gkSum(hkOf(_hkMonth))) +
+    stat('Year ' + year, gkSum(all.filter(function(r) { return r.date.slice(0, 4) === year; }))) + stat('Udhaar to pay', gkSum(due), due.length ? 'red' : '');
+  document.getElementById('hk-due-card').style.display = due.length ? '' : 'none';
+  document.getElementById('hk-due').innerHTML = due.map(function(r) {
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);"><span><strong>' + escHtml(r.item) + '</strong> <span style="color:var(--muted);font-size:12px;">' + escHtml(fmtDate(r.date)) + (r.note ? ', ' + escHtml(r.note) : '') +
+      '</span></span><span style="white-space:nowrap;">' + fmt(r.amount) + ' <button class="btn btn-sm hc-btn" onclick="hkEdit(' + Number(r.id) + ')">Change payment</button></span></div>';
+  }).join('');
+  const bars = function(field, none) {
+    const by = {};
+    list.forEach(function(r) { const k = r[field]; if (k) by[k] = (by[k] || 0) + gkAmt(r); });
+    const rows = Object.keys(by).map(function(k) { return [k, by[k]]; }).sort(function(a, b) { return b[1] - a[1]; }), top = rows.length ? rows[0][1] : 1;
+    return rows.map(function(x) {
+      return '<div style="padding:7px 0;"><div style="display:flex;justify-content:space-between;gap:10px;"><span>' + escHtml(x[0]) + '</span><strong>' + fmt(x[1]) + ' <span style="color:var(--muted);font-weight:400;font-size:12px;">' + Math.round(x[1] / total * 100) + '%</span></strong></div>' +
+        '<div style="height:8px;border-radius:4px;margin-top:4px;background:var(--gold);width:' + Math.max(2, x[1] / top * 100) + '%;"></div></div>';
+    }).join('') || emptyPara(none);
+  };
+  document.getElementById('hk-by-item').innerHTML = bars('item', 'No construction expenses ' + (_hkAll ? 'yet' : 'in ' + gkName(_hkMonth)));
+  document.getElementById('hk-by-to').innerHTML = bars('to', 'No names entered');
+  document.getElementById('hk-count').textContent = list.length + ' entr' + (list.length === 1 ? 'y' : 'ies') + ' \u00b7 ' + fmt(total);
+  document.getElementById('hk-tbody').innerHTML = list.length ? list.map(function(r) {
+    return '<tr><td><span class="badge badge-gold">' + escHtml(fmtDate(r.date)) + '</span></td><td><strong>' + escHtml(r.item) + '</strong></td><td style="text-align:right;">' + fmt(r.amount) + '</td><td>' + escHtml(r.to || '') + '</td><td>' + escHtml(r.pay || '\u2014') +
+      '</td><td style="color:var(--muted);white-space:normal;">' + escHtml(r.note || '') + '</td><td style="white-space:nowrap;"><button class="btn btn-edit btn-sm" aria-label="Change" onclick="hkEdit(' + Number(r.id) + ')">\u270e</button> <button class="btn btn-danger btn-sm" aria-label="Delete" onclick="hkDelete(' + Number(r.id) + ')">\u2715</button></td></tr>';
+  }).join('') : emptyRow(7, 'No entries here yet');
+}
+function hkExportCSV() {
+  const list = hkView();
+  if (!list.length) { alert('There are no entries to export.'); return; }
+  const q = function(x) { return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; };
+  const lines = [['Date', 'What for', 'Amount (Rs)', 'Paid to', 'Payment', 'Note'].map(q).join(',')];
+  list.slice().reverse().forEach(function(r) { lines.push([r.date, r.item, gkAmt(r), r.to || '', r.pay || '', r.note || ''].map(q).join(',')); });
+  const url = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' })), a = document.createElement('a');
+  a.href = url; a.download = 'House-Construction-' + (_hkAll ? 'all' : _hkMonth) + '.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
 // ===== 🛠 MAINTENANCE TRACK =====
 // A tracker: what was repaired or serviced, on which boat / engine / net, what it cost, who did
 // the work and when the next service is due. It is for TRACKING ONLY — it never changes shares,
@@ -7870,7 +8045,8 @@ function getAllData() {
     lists,
     periodLocks,
     maintenanceRecords,
-    gharRecords
+    gharRecords,
+    houseRecords
   };
 }
 
@@ -7901,6 +8077,11 @@ function applyAllData(data) {
   save(KEY_TRACTORPAYS,  tractorPays);
   save(KEY_AGENTCOMM,    agentComms);
   save(KEY_AGENTPAYS,    agentPays);
+  if (Array.isArray(data.houseRecords)) {   // older backups have no house construction — keep the current entries
+    houseRecords = data.houseRecords.filter(function(x) { return x && typeof x === 'object'; });
+    saveHouse();
+    renderHouse();
+  }
   if (Array.isArray(data.gharRecords)) {   // older backups have no ghar kharcha — keep the current entries
     gharRecords = data.gharRecords.filter(function(x) { return x && typeof x === 'object'; });
     saveGhar();
@@ -8088,7 +8269,8 @@ const BACKUP_SETS = [
   ['agentPays', 'Agent payments'],
   ['periodLocks', 'Locked periods'],
   ['maintenanceRecords', 'Maintenance records'],
-  ['gharRecords', 'Ghar Kharcha entries']
+  ['gharRecords', 'Ghar Kharcha entries'],
+  ['houseRecords', 'House Construction entries']
 ];
 
 function reloadApp() { setTimeout(function() { location.reload(); }, 900); }
@@ -10603,6 +10785,7 @@ function closeMoreSheet() {
     <button class="more-item" data-page="12" onclick="goPage(12)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span> Locked Periods<span class="more-badge" data-from="lock-badge"></span></button>
     <button class="more-item" data-page="13" onclick="goPage(13)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7.500l-3.200 3.200-3.500-3.500L16.500 4a5 5 0 0 0-6.300 6.300L4 16.500 7.500 20l6.200-6.200A5 5 0 0 0 20 7.500z"/></svg></span> Maintenance Track<span class="more-badge" data-from="mt-badge"></span></button>
     <button class="more-item" data-page="14" onclick="goPage(14)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V21h14V9.500M10 21v-6h4v6"/></svg></span> Ghar Kharcha</button>
+    <button class="more-item" data-page="15" onclick="goPage(15)"><span class="more-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5H3zM3 10h18v5H3zM3 15h18v5H3zM9 5v5M15 5v5M6 10v5M12 10v5M18 10v5M9 15v5M15 15v5"/></svg></span> House Construction</button>
     </div>
 
     <div style="border-top:1px solid var(--border);margin:14px 0 12px;"></div>
